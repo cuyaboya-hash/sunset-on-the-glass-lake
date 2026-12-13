@@ -1,16 +1,29 @@
-// Procedural 2D fish anatomy renderer for the 10 Indonesian species: in the water, on the line, and in UI panels.
+// Procedural 2D fish anatomy renderer for the 10 freshwater species: in the water, on the line, and in UI panels.
+
+const SHAPE_DIMS = {
+  slender: { rx: 24, ry: 8.5 }, oval: { rx: 28, ry: 15 }, deep: { rx: 31, ry: 21 }, torpedo: { rx: 38, ry: 12.5 },
+  catfish: { rx: 35, ry: 13 }, knife: { rx: 38, ry: 16.5 }, shark: { rx: 40, ry: 13.5 }, arowana: { rx: 46, ry: 14 },
+};
+const DEFAULT_DIMS = { rx: 28, ry: 14 };
+
+export function getShapeDimensions(shape) {
+  return SHAPE_DIMS[shape] || DEFAULT_DIMS;
+}
+
+export function getFishMouthPos(fish, angle = 0, renderScale = fish.scale) {
+  const shape = fish.species.bodyShape || 'oval';
+  const dims = getShapeDimensions(shape);
+  const lx = dims.rx * 0.94 * fish.facing * renderScale;
+  const ly = (shape === 'arowana' ? -dims.ry * 0.16 : dims.ry * 0.06) * renderScale;
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  return { x: fish.x + lx * c - ly * s, y: fish.y + lx * s + ly * c };
+}
 
 export function drawSpeciesFish(ctx, species, options = {}) {
   const {
-    x = 0,
-    y = 0,
-    scale = 1,
-    facing = 1,
-    angle = 0,
-    swimPhase = 0,
-    underwaterAlpha = 1,
-    highlightGlow = false,
-    struggleIntensity = 0,
+    x = 0, y = 0, scale = 1, facing = 1, angle = 0, swimPhase = 0,
+    underwaterAlpha = 1, highlightGlow = false, struggleIntensity = 0,
   } = options;
 
   const shape = species.bodyShape || 'oval';
@@ -26,11 +39,12 @@ export function drawSpeciesFish(ctx, species, options = {}) {
 
   if (highlightGlow) {
     ctx.save();
-    ctx.shadowColor = species.rarity === 'legendaris' ? '#ffd24c' : '#ff9b54';
-    ctx.shadowBlur = 18;
-    ctx.fillStyle = 'rgba(255, 224, 130, 0.16)';
+    ctx.fillStyle =
+      species.rarity === 'legendary'
+        ? 'rgba(255, 218, 102, 0.22)'
+        : 'rgba(255, 196, 122, 0.16)';
     ctx.beginPath();
-    ctx.ellipse(0, 0, dims.rx * 1.15, dims.ry * 1.25, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, dims.rx * 1.18, dims.ry * 1.32, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -55,18 +69,14 @@ export function drawSpeciesFish(ctx, species, options = {}) {
   traceBodyPath(ctx, shape, dims);
   ctx.fill();
 
-  // Species-specific pattern inside the body shape
+  // Species-specific pattern bounded analytically inside the body (avoids costly per-fish ctx.clip()!)
   ctx.save();
-  traceBodyPath(ctx, shape, dims);
-  ctx.clip();
   drawSpeciesPattern(ctx, species, dims, pal);
-
-  // Sheen along the upper back (dusk light)
-  const sheenGrad = ctx.createLinearGradient(0, -dims.ry, 0, 0);
-  sheenGrad.addColorStop(0, 'rgba(255, 245, 214, 0.34)');
-  sheenGrad.addColorStop(1, 'rgba(255, 245, 214, 0)');
-  ctx.fillStyle = sheenGrad;
-  ctx.fillRect(-dims.rx, -dims.ry, dims.rx * 2, dims.ry);
+  ctx.globalAlpha = underwaterAlpha;
+  ctx.fillStyle = 'rgba(255, 245, 214, 0.22)';
+  ctx.beginPath();
+  ctx.ellipse(dims.rx * 0.04, -dims.ry * 0.42, dims.rx * 0.68, dims.ry * 0.28, 0, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 
   // Thin outline so the silhouette reads sharply
@@ -93,7 +103,7 @@ export function drawSpeciesFish(ctx, species, options = {}) {
   ctx.fill();
   ctx.restore();
 
-  // Barbels / whiskers for Baung, Gurame, Patin, Arwana
+  // Barbels / whiskers for Whiskercat, Honeyfin, Catshark, Dragonfish
   if (species.whiskers) {
     drawWhiskers(ctx, shape, dims, pal);
   }
@@ -118,48 +128,25 @@ export function drawSpeciesFish(ctx, species, options = {}) {
   ctx.restore();
 }
 
-function getShapeDimensions(shape) {
-  switch (shape) {
-    case 'slender':
-      return { rx: 24, ry: 8.5 };
-    case 'oval':
-      return { rx: 28, ry: 15 };
-    case 'deep':
-      return { rx: 31, ry: 21 };
-    case 'torpedo':
-      return { rx: 38, ry: 12.5 };
-    case 'catfish':
-      return { rx: 35, ry: 13 };
-    case 'knife':
-      return { rx: 38, ry: 16.5 };
-    case 'shark':
-      return { rx: 40, ry: 13.5 };
-    case 'arowana':
-      return { rx: 46, ry: 14 };
-    default:
-      return { rx: 28, ry: 14 };
-  }
-}
-
 function traceBodyPath(ctx, shape, dims) {
   const { rx, ry } = dims;
   ctx.beginPath();
   if (shape === 'knife') {
-    // Belida: high arched back, long flat belly
+    // Knifefish: high arched back, long sweeping belly
     ctx.moveTo(rx, 0);
     ctx.bezierCurveTo(rx * 0.72, -ry * 0.45, rx * 0.25, -ry * 1.25, -rx * 0.35, -ry * 0.85);
     ctx.quadraticCurveTo(-rx * 0.82, -ry * 0.45, -rx, 0);
     ctx.quadraticCurveTo(-rx * 0.35, ry * 0.95, rx * 0.45, ry * 0.78);
     ctx.quadraticCurveTo(rx * 0.85, ry * 0.52, rx, 0);
   } else if (shape === 'arowana') {
-    // Arwana: long and slender, with the upturned mouth typical of dragon fish
+    // Dragonfish: long and regal with an upturned jaw
     ctx.moveTo(rx, -ry * 0.22);
     ctx.quadraticCurveTo(rx * 0.3, -ry * 1.02, -rx * 0.78, -ry * 0.62);
     ctx.lineTo(-rx, 0);
     ctx.quadraticCurveTo(-rx * 0.35, ry * 0.98, rx * 0.48, ry * 0.85);
     ctx.quadraticCurveTo(rx * 0.88, ry * 0.65, rx, -ry * 0.22);
   } else if (shape === 'deep') {
-    // Gurame: tall, broad, flattened body
+    // Honeyfin Bream: tall, broad, laterally compressed body
     ctx.moveTo(rx, 0);
     ctx.bezierCurveTo(rx * 0.72, -ry * 1.12, -rx * 0.45, -ry * 1.15, -rx, 0);
     ctx.bezierCurveTo(-rx * 0.45, ry * 1.18, rx * 0.72, ry * 1.1, rx, 0);
@@ -176,13 +163,11 @@ function drawTailFin(ctx, shape, dims, pal) {
   ctx.fillStyle = pal.fin;
   ctx.beginPath();
   if (shape === 'arowana' || shape === 'torpedo') {
-    // Grand rounded fan tail
     ctx.moveTo(2, 0);
     ctx.quadraticCurveTo(-12, -ry * 1.1, -20, -ry * 0.55);
     ctx.quadraticCurveTo(-24, 0, -20, ry * 0.55);
     ctx.quadraticCurveTo(-12, ry * 1.1, 2, 0);
   } else if (shape === 'shark' || shape === 'catfish') {
-    // Sharply forked tail
     ctx.moveTo(3, 0);
     ctx.lineTo(-18, -ry * 1.2);
     ctx.lineTo(-9, 0);
@@ -204,7 +189,6 @@ function drawDorsalAndVentralFins(ctx, shape, dims, pal, tailWag) {
   const { rx, ry } = dims;
   ctx.fillStyle = pal.fin;
 
-  // Dorsal fin
   ctx.beginPath();
   if (shape === 'shark') {
     ctx.moveTo(rx * 0.22, -ry * 0.84);
@@ -225,7 +209,6 @@ function drawDorsalAndVentralFins(ctx, shape, dims, pal, tailWag) {
   ctx.closePath();
   ctx.fill();
 
-  // Anal / lower fin
   ctx.beginPath();
   if (shape === 'knife') {
     ctx.moveTo(rx * 0.1, ry * 0.82);
@@ -250,8 +233,12 @@ function drawSpeciesPattern(ctx, species, dims, pal) {
   } else if (pattern === 'bars') {
     ctx.fillStyle = pal.stripe;
     ctx.globalAlpha = 0.42;
+    const barW = rx * 0.09;
     for (let i = -3; i <= 2; i++) {
-      ctx.fillRect(i * (rx * 0.22), -ry, rx * 0.09, ry * 1.45);
+      const bx = i * (rx * 0.21);
+      const normX = Math.min(0.92, Math.abs(bx + barW * 0.5) / rx);
+      const halfChord = Math.sqrt(1 - normX * normX) * ry * 0.88;
+      ctx.fillRect(bx, -halfChord, barW, halfChord * 1.45);
     }
   } else if (pattern === 'mottle' || pattern === 'ember') {
     ctx.fillStyle = pal.stripe;
@@ -267,7 +254,6 @@ function drawSpeciesPattern(ctx, species, dims, pal) {
       ctx.fillRect(-rx * 0.7, -ry * 0.04, rx * 1.25, ry * 0.22);
     }
   } else if (pattern === 'ocelli') {
-    // Round ocelli typical of Belida
     for (let i = 0; i < 4; i++) {
       const cx = -rx * 0.12 - i * (rx * 0.2);
       const cy = ry * 0.24 - i * 1.2;
@@ -282,7 +268,6 @@ function drawSpeciesPattern(ctx, species, dims, pal) {
       ctx.fill();
     }
   } else if (pattern === 'scales') {
-    // Shimmering gold-red Arwana scales
     ctx.strokeStyle = 'rgba(255, 240, 175, 0.72)';
     ctx.lineWidth = 1.2;
     for (let row = -1; row <= 1; row++) {
@@ -305,17 +290,14 @@ function drawWhiskers(ctx, shape, dims, pal) {
   ctx.lineWidth = shape === 'arowana' ? 2.1 : 1.4;
   ctx.beginPath();
   if (shape === 'deep') {
-    // Long filaments under the Gurame belly
     ctx.moveTo(rx * 0.35, ry * 0.88);
     ctx.quadraticCurveTo(rx * 0.05, ry * 1.55, -rx * 0.35, ry * 1.48);
   } else if (shape === 'arowana') {
-    // Two dragon barbels at the tip of the lower jaw
     ctx.moveTo(rx * 0.96, -ry * 0.05);
     ctx.quadraticCurveTo(rx * 1.18, -ry * 0.45, rx * 1.25, -ry * 0.25);
     ctx.moveTo(rx * 0.94, ry * 0.12);
     ctx.quadraticCurveTo(rx * 1.16, ry * 0.05, rx * 1.22, ry * 0.22);
   } else {
-    // Baung / Patin whiskers
     ctx.moveTo(rx * 0.86, ry * 0.15);
     ctx.quadraticCurveTo(rx * 1.15, ry * 0.55, rx * 0.82, ry * 1.15);
     ctx.moveTo(rx * 0.88, -ry * 0.06);

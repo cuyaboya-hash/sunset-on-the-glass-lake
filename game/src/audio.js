@@ -98,7 +98,7 @@ export function createAudioEngine() {
 
   function playCatchFanfare(rarity) {
     const notes =
-      rarity === 'legendaris' || rarity === 'epik'
+      rarity === 'legendary' || rarity === 'epic'
         ? [523.25, 659.25, 783.99, 1046.5]
         : [440, 554.37, 659.25];
     notes.forEach((freq, idx) => {

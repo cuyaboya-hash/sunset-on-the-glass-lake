@@ -1,4 +1,4 @@
-// Main entry point of Senja di Danau Kaca: responsive canvas setup, audio, input, and the animation loop.
+// Main entry point of Senja di Danau Kaca: DPR-capped opaque canvas setup, audio, input, and clamped frame loop.
 
 import { createAudioEngine } from './audio.js';
 import { VIEW_HEIGHT, VIEW_WIDTH } from './config.js';
@@ -16,30 +16,32 @@ function readQueryConfig() {
 }
 
 function setupResponsiveCanvas(canvas, ctx) {
+  let lastPixelW = 0;
+  let lastPixelH = 0;
+
   function resize() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
     const width = Math.max(320, window.innerWidth);
     const height = Math.max(240, window.innerHeight);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    ctx.setTransform(
-      (width * dpr) / VIEW_WIDTH,
-      0,
-      0,
-      (height * dpr) / VIEW_HEIGHT,
-      0,
-      0,
-    );
+    const pixelW = Math.round(width * dpr);
+    const pixelH = Math.round(height * dpr);
+    if (pixelW === lastPixelW && pixelH === lastPixelH) return;
+    lastPixelW = pixelW;
+    lastPixelH = pixelH;
+    canvas.width = pixelW;
+    canvas.height = pixelH;
+    ctx.setTransform(pixelW / VIEW_WIDTH, 0, 0, pixelH / VIEW_HEIGHT, 0, 0);
   }
+
   resize();
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', resize, { passive: true });
   return resize;
 }
 
 function bootGame() {
   const canvas = document.getElementById('lake-canvas');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) return;
 
   setupResponsiveCanvas(canvas, ctx);
@@ -49,7 +51,7 @@ function bootGame() {
   const world = shot ? createShotWorld(shot, seed) : createWorld(seed);
   const input = createInputController(canvas, world, audio);
 
-  // Render once immediately so screenshot mode is deterministic and ready on the first frame
+  // Render immediately so deterministic screenshot mode is ready on the very first paint
   renderGame(ctx, world, input, audio);
 
   if (world.frozenShot) {
@@ -59,8 +61,9 @@ function bootGame() {
   let lastTimestamp = performance.now();
 
   function frame(now) {
-    const dt = (now - lastTimestamp) / 1000;
+    const rawDt = (now - lastTimestamp) / 1000;
     lastTimestamp = now;
+    const dt = rawDt > 0 ? Math.min(0.05, rawDt) : 0;
     updateWorld(world, dt, input, audio);
     renderGame(ctx, world, input, audio);
     requestAnimationFrame(frame);

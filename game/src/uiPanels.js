@@ -1,8 +1,10 @@
-// Overlay UI panel renderer: Daily Log, Fishing Shop, Day Summary, Tutorial, and the Catch Card.
+// Overlay UI panel renderer: Daily Catch Log, Pier Tackle Shop, Sunset Summary, Tutorial, and Catch Popup.
 
 import {
   BAITS,
   RARITY_META,
+  SPOT_SWITCH_COOLDOWN_SEC,
+  SPOT_TRAVEL_MINUTES,
   VIEW_HEIGHT,
   VIEW_WIDTH,
   formatClock,
@@ -37,15 +39,15 @@ export function drawCatchPopup(ctx, world) {
   if (!item || world.castState !== 'caught') return;
 
   const species = getSpeciesById(item.speciesId);
-  const rarity = RARITY_META[item.rarity] || RARITY_META.umum;
-  const w = 470;
-  const h = 244;
+  const rarity = RARITY_META[item.rarity] || RARITY_META.common;
+  const w = 480;
+  const h = 246;
   const x = (VIEW_WIDTH - w) / 2;
-  const y = 122;
+  const y = 120;
 
   ctx.save();
   drawRoundedBox(ctx, x, y, w, h, 18);
-  ctx.fillStyle = 'rgba(14, 17, 34, 0.92)';
+  ctx.fillStyle = 'rgba(14, 17, 34, 0.93)';
   ctx.fill();
   ctx.lineWidth = 2.5;
   ctx.strokeStyle = rarity.color;
@@ -54,43 +56,48 @@ export function drawCatchPopup(ctx, world) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffe29a';
   ctx.font = 'bold 20px "Trebuchet MS", sans-serif';
-  ctx.fillText(item.isNewRecord ? 'NEW CATCH • BIGGEST EVER!' : 'FISH CAUGHT!', x + w / 2, y + 34);
+  ctx.fillText(item.isNewRecord ? 'NEW RECORD • PERSONAL BEST!' : 'FISH LANDED!', x + w / 2, y + 34);
 
   drawSpeciesFish(ctx, species, {
     x: x + w / 2,
     y: y + 90,
-    scale: 1.45,
+    scale: 1.42,
     facing: 1,
     swimPhase: world.time * 7,
     highlightGlow: true,
   });
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 28px "Trebuchet MS", sans-serif';
-  ctx.fillText(item.name, x + w / 2, y + 166, w - 36);
-  ctx.fillStyle = 'rgba(232, 224, 210, 0.82)';
-  ctx.font = '15px "Trebuchet MS", sans-serif';
-  ctx.fillText(`(${item.nameEn})`, x + w / 2, y + 187, w - 36);
+  ctx.font = 'bold 27px "Trebuchet MS", sans-serif';
+  ctx.fillText(item.name, x + w / 2, y + 165, w - 36);
+
+  ctx.fillStyle = '#bfd0e6';
+  ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
+  ctx.fillText(
+    `${item.spotName} • Tier ${rarity.tier} ${rarity.stars} (${rarity.difficulty})`,
+    x + w / 2,
+    y + 187,
+    w - 36,
+  );
 
   ctx.fillStyle = rarity.color;
   ctx.font = 'bold 17px "Trebuchet MS", sans-serif';
   ctx.fillText(
     `${rarity.label.toUpperCase()}  •  ${item.lengthCm} cm  •  ${item.weightKg.toFixed(2)} kg  •  +${item.value} Coins`,
     x + w / 2,
-    y + 210,
+    y + 211,
     w - 36,
   );
 
-  ctx.fillStyle = 'rgba(232, 224, 210, 0.72)';
+  ctx.fillStyle = 'rgba(232, 224, 210, 0.74)';
   ctx.font = '14px "Trebuchet MS", sans-serif';
-  ctx.fillText('Click or press Space to keep fishing', x + w / 2, y + 231);
+  ctx.fillText('Click or press Space to keep fishing', x + w / 2, y + 232);
   ctx.restore();
 }
 
 export function drawActiveOverlay(ctx, world, input) {
   if (!world.activePanel) return;
 
-  // Slightly darken the background so the dusk lake scenery still shows at the screen edges
   ctx.save();
   ctx.fillStyle = 'rgba(9, 10, 22, 0.56)';
   ctx.fillRect(0, 68, VIEW_WIDTH, VIEW_HEIGHT - 68);
@@ -119,7 +126,6 @@ function drawPanelFrame(ctx, world, input, x, y, w, h, title, subtitle, closable
   ctx.strokeStyle = 'rgba(248, 192, 98, 0.72)';
   ctx.stroke();
 
-  // Panel header
   drawRoundedBox(ctx, x + 2, y + 2, w - 4, 72, 18);
   ctx.fillStyle = 'rgba(248, 174, 82, 0.12)';
   ctx.fill();
@@ -130,8 +136,8 @@ function drawPanelFrame(ctx, world, input, x, y, w, h, title, subtitle, closable
   ctx.fillText(title, x + 28, y + 38, closable ? w - 176 : w - 56);
 
   ctx.fillStyle = '#c8d4e6';
-  ctx.font = '16px "Trebuchet MS", sans-serif';
-  ctx.fillText(subtitle, x + 28, y + 62, closable ? w - 176 : w - 56);
+  ctx.font = '15px "Trebuchet MS", sans-serif';
+  ctx.fillText(subtitle, x + 28, y + 61, closable ? w - 176 : w - 56);
 
   if (closable) {
     const bx = x + w - 134;
@@ -152,48 +158,38 @@ function drawPanelFrame(ctx, world, input, x, y, w, h, title, subtitle, closable
 }
 
 function drawTutorialPanel(ctx, world, input) {
-  const w = 780;
-  const h = 470;
+  const w = 796;
+  const h = 482;
   const x = (VIEW_WIDTH - w) / 2;
-  const y = 122;
+  const y = 116;
 
-  drawPanelFrame(
-    ctx,
-    world,
-    input,
-    x,
-    y,
-    w,
-    h,
-    'SENJA DI DANAU KACA',
-    'Sunset on the Glass Lake — a relaxed dusk fishing game. Read the fish, land the legend!',
-    false,
-  );
+  drawPanelFrame(ctx, world, input, x, y, w, h, 'SENJA DI DANAU KACA', 'Sunset on the Glass Lake — fish from 15:00 Bright Afternoon through 19:00 Purple Twilight.', false);
 
   const steps = [
-    ['1. Cast & Set Your Depth', 'Hold left click or [Space] to charge your cast, then release. Hold briefly while the bait sinks to lift it toward your target fish.'],
-    ['2. Hook the Fish on the Strike', 'When the bobber sinks and the STRIKE sign appears, click or press [Space] in time to hook the fish.'],
-    ['3. Read the Fish on the Tension Meter', 'While the fish is CALM, hold to reel in the green zone. When it THRASHES, LET GO of the button so the line does not snap!'],
-    ['4. Sell & Upgrade at the Shop [S]', 'Reach the daily coin goal, sell your basket, then buy Rods, Bait [1-3], and Boats to unlock Lily Pad Bay & Glass Trench.'],
+    ['1. Cast & Control Depth', 'Hold left click or [Space] to draw your rod back, then release to cast. Hold briefly while waiting to raise the barbed hook toward cruising fish.'],
+    ['2. Strike When the Bobber Dives', 'Each spot has its own bite reflex speed. Click or press [Space] while the STRIKE ring is active to set the hook.'],
+    ['3. Master Tier-Scaled Safe Zones', 'Common fish have wide, calm safe zones; Epic & Legendary fish have tight safe zones and sudden surges. Reel when CALM, release when THRASHING!'],
+    ['4. Upgrade & Travel Across 3 Distinct Spots', `Sell catches at Shop [S] for better Rods, Bait [1-3], and Boats. Travelling between Pier, Lily Pad Bay & Glass Trench takes +${SPOT_TRAVEL_MINUTES}m (${SPOT_SWITCH_COOLDOWN_SEC}s cooldown).`],
   ];
 
   ctx.save();
-  steps.forEach(([heading, body], idx) => {
-    const sy = y + 96 + idx * 74;
-    drawRoundedBox(ctx, x + 28, sy, w - 56, 66, 12);
+  for (let idx = 0; idx < steps.length; idx++) {
+    const [heading, body] = steps[idx];
+    const sy = y + 92 + idx * 76;
+    drawRoundedBox(ctx, x + 28, sy, w - 56, 68, 12);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
     ctx.fill();
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffd573';
-    ctx.font = 'bold 19px "Trebuchet MS", sans-serif';
+    ctx.font = 'bold 18px "Trebuchet MS", sans-serif';
     ctx.fillText(heading, x + 44, sy + 22);
     ctx.fillStyle = '#dce6f2';
     ctx.font = '14px "Trebuchet MS", sans-serif';
-    wrapShortText(ctx, body, x + 44, sy + 42, w - 88, 16);
-  });
+    wrapShortText(ctx, body, x + 44, sy + 41, w - 88, 16);
+  }
 
   const bx = x + w / 2 - 150;
-  const by = y + h - 68;
+  const by = y + h - 66;
   const bw = 300;
   const bh = 48;
   const hovered = input.hoverRegionId === 'btn_start_fishing';
@@ -217,44 +213,19 @@ function drawLogPanel(ctx, world, input) {
   const totalDayWorth = world.dayEarnedCoins + pendingBasket;
   const targetMet = totalDayWorth >= world.targetCoins;
 
-  drawPanelFrame(
-    ctx,
-    world,
-    input,
-    x,
-    y,
-    w,
-    h,
-    `CATCH LOG • DAY ${world.day}`,
-    `Fish caught today: ${world.dayLog.length}  |  Species records logged: ${Object.keys(world.allTimeRecords).length}/10`,
-  );
+  drawPanelFrame(ctx, world, input, x, y, w, h, `CATCH LOG • DAY ${world.day}`, `Fish caught today: ${world.dayLog.length}  |  Species records logged: ${Object.keys(world.allTimeRecords).length}/10`);
 
   ctx.save();
-  // 3 big-number summary cards above the table (very readable even when the screenshot is shrunk!)
   const cards = [
-    {
-      label: 'CAUGHT TODAY',
-      val: `${world.dayLog.length} Fish`,
-      sub: `In basket: ${world.basket.length} fish`,
-      accent: '#7cd4ff',
-    },
-    {
-      label: 'VALUE EARNED TODAY',
-      val: `${totalDayWorth} Coins`,
-      sub: `Sold ${world.dayEarnedCoins} + Basket ${pendingBasket}`,
-      accent: '#ffd24c',
-    },
-    {
-      label: `DAY ${world.day} GOAL`,
-      val: targetMet ? 'REACHED ✓' : `${totalDayWorth} / ${world.targetCoins}`,
-      sub: targetMet ? `Beat the ${world.targetCoins}-Coin goal!` : `${Math.max(0, world.targetCoins - totalDayWorth)} Coins to go`,
-      accent: targetMet ? '#63e29a' : '#ff9a5a',
-    },
+    { label: 'CAUGHT TODAY', val: `${world.dayLog.length} Fish`, sub: `In basket: ${world.basket.length} fish`, accent: '#7cd4ff' },
+    { label: 'VALUE EARNED TODAY', val: `${totalDayWorth} Coins`, sub: `Sold ${world.dayEarnedCoins} + Basket ${pendingBasket}`, accent: '#ffd24c' },
+    { label: `DAY ${world.day} GOAL`, val: targetMet ? 'REACHED ✓' : `${totalDayWorth} / ${world.targetCoins}`, sub: targetMet ? `Beat the ${world.targetCoins}-Coin goal!` : `${Math.max(0, world.targetCoins - totalDayWorth)} Coins to go`, accent: targetMet ? '#63e29a' : '#ff9a5a' },
   ];
 
   const cardW = 314;
   const cardGap = 20;
-  cards.forEach((c, idx) => {
+  for (let idx = 0; idx < cards.length; idx++) {
+    const c = cards[idx];
     const cx = x + 28 + idx * (cardW + cardGap);
     const cy = y + 88;
     drawRoundedBox(ctx, cx, cy, cardW, 92, 14);
@@ -271,14 +242,13 @@ function drawLogPanel(ctx, world, input) {
 
     ctx.fillStyle = c.accent;
     ctx.font = 'bold 31px "Trebuchet MS", sans-serif';
-    ctx.fillText(c.val, cx + 16, cy + 60);
+    ctx.fillText(c.val, cx + 16, cy + 60, cardW - 32);
 
     ctx.fillStyle = '#dbe5f2';
     ctx.font = '14px "Trebuchet MS", sans-serif';
-    ctx.fillText(c.sub, cx + 16, cy + 81);
-  });
+    ctx.fillText(c.sub, cx + 16, cy + 81, cardW - 32);
+  }
 
-  // Catch list with the actual fish drawings from fishDraw.js
   const listY = y + 196;
   const rowH = 58;
   const visibleRows = world.dayLog.slice(0, 6);
@@ -292,10 +262,11 @@ function drawLogPanel(ctx, world, input) {
     ctx.font = 'bold 22px "Trebuchet MS", sans-serif';
     ctx.fillText('No catches yet today. Cast your line into the Glass Lake!', x + w / 2, listY + 108);
   } else {
-    visibleRows.forEach((entry, idx) => {
+    for (let idx = 0; idx < visibleRows.length; idx++) {
+      const entry = visibleRows[idx];
       const ry = listY + idx * (rowH + 4);
       const sp = getSpeciesById(entry.speciesId);
-      const rarity = RARITY_META[entry.rarity] || RARITY_META.umum;
+      const rarity = RARITY_META[entry.rarity] || RARITY_META.common;
 
       drawRoundedBox(ctx, x + 28, ry, w - 56, rowH, 12);
       ctx.fillStyle = idx % 2 === 0 ? 'rgba(255, 255, 255, 0.075)' : 'rgba(255, 255, 255, 0.045)';
@@ -304,27 +275,31 @@ function drawLogPanel(ctx, world, input) {
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Original fish drawing on the left of the row
       drawSpeciesFish(ctx, sp, {
         x: x + 88,
         y: ry + rowH / 2,
-        scale: 0.78,
+        scale: 0.76,
         facing: 1,
         swimPhase: idx * 1.1,
       });
 
-      // Name & spot
+      // English species name, spot, time & tier difficulty stars
       ctx.textAlign = 'left';
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 21px "Trebuchet MS", sans-serif';
-      ctx.fillText(entry.name, x + 150, ry + 27);
+      ctx.font = 'bold 20px "Trebuchet MS", sans-serif';
+      ctx.fillText(entry.name, x + 150, ry + 26, 266);
 
       ctx.fillStyle = '#b9c9de';
-      ctx.font = '14px "Trebuchet MS", sans-serif';
-      ctx.fillText(`${entry.nameEn} • ${entry.spotName} • ${formatClock(entry.clock)}`, x + 150, ry + 48, 268);
+      ctx.font = '13.5px "Trebuchet MS", sans-serif';
+      ctx.fillText(
+        `${entry.spotName} • ${formatClock(entry.clock)} • ${rarity.stars} ${rarity.difficulty}`,
+        x + 150,
+        ry + 47,
+        266,
+      );
 
       // Rarity badge
-      drawRoundedBox(ctx, x + 430, ry + 14, 134, 30, 8);
+      drawRoundedBox(ctx, x + 428, ry + 14, 136, 30, 8);
       ctx.fillStyle = rarity.bg;
       ctx.fill();
       ctx.strokeStyle = rarity.color;
@@ -332,35 +307,35 @@ function drawLogPanel(ctx, world, input) {
       ctx.stroke();
       ctx.textAlign = 'center';
       ctx.fillStyle = rarity.color;
-      ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
-      ctx.fillText(rarity.label.toUpperCase(), x + 497, ry + 34);
+      ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
+      ctx.fillText(rarity.label.toUpperCase(), x + 496, ry + 34);
 
-      // Size & weight
+      // Weight & length
       ctx.textAlign = 'left';
       ctx.fillStyle = '#eaf2fc';
-      ctx.font = 'bold 20px "Trebuchet MS", sans-serif';
-      ctx.fillText(`${entry.weightKg.toFixed(2)} kg`, x + 582, ry + 36);
+      ctx.font = 'bold 19px "Trebuchet MS", sans-serif';
+      ctx.fillText(`${entry.weightKg.toFixed(2)} kg`, x + 580, ry + 36);
       ctx.fillStyle = '#b9c9de';
-      ctx.font = '16px "Trebuchet MS", sans-serif';
-      ctx.fillText(`(${entry.lengthCm} cm)`, x + 678, ry + 36);
+      ctx.font = '15px "Trebuchet MS", sans-serif';
+      ctx.fillText(`(${entry.lengthCm} cm)`, x + 674, ry + 36);
 
-      // Record badge
+      // Personal record badge
       if (entry.isNewRecord) {
         drawRoundedBox(ctx, x + 756, ry + 15, 90, 28, 7);
         ctx.fillStyle = 'rgba(255, 210, 76, 0.24)';
         ctx.fill();
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ffd24c';
-        ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
+        ctx.font = 'bold 13.5px "Trebuchet MS", sans-serif';
         ctx.fillText('RECORD ★', x + 801, ry + 34);
       }
 
-      // Large coin value on the right
+      // Coin value
       ctx.textAlign = 'right';
       ctx.fillStyle = '#ffd24c';
-      ctx.font = 'bold 24px "Trebuchet MS", sans-serif';
+      ctx.font = 'bold 23px "Trebuchet MS", sans-serif';
       ctx.fillText(`+${entry.value} Coins`, x + w - 44, ry + 38, 134);
-    });
+    }
   }
   ctx.restore();
 }
@@ -376,20 +351,10 @@ function drawShopPanel(ctx, world, input) {
   const nextBoat = getNextBoatUpgrade(world);
   const basketVal = getBasketSellValue(world);
 
-  drawPanelFrame(
-    ctx,
-    world,
-    input,
-    x,
-    y,
-    w,
-    h,
-    'PIER TACKLE SHOP',
-    `Coins: ${world.coins}   •   Boat Sell Bonus: +${Math.round((boat.sellBonus - 1) * 100)}%   •   ${world.shopFeedback}`,
-  );
+  drawPanelFrame(ctx, world, input, x, y, w, h, 'PIER TACKLE SHOP', `Coins: ${world.coins}   •   Boat Sell Bonus: +${Math.round((boat.sellBonus - 1) * 100)}%   •   ${world.shopFeedback}`);
 
   ctx.save();
-  // LEFT COLUMN: Basket & Sales
+  // LEFT COLUMN: Catch Basket & Sales
   const leftX = x + 26;
   const leftY = y + 88;
   const leftW = 418;
@@ -415,32 +380,31 @@ function drawShopPanel(ctx, world, input) {
   ctx.font = '15px "Trebuchet MS", sans-serif';
   ctx.fillText(`Sales income today: ${world.dayEarnedCoins} Coins`, leftX + 20, leftY + 100);
 
-  // Preview of the fish in the basket
   const preview = world.basket.slice(0, 5);
   if (preview.length === 0) {
     ctx.fillStyle = 'rgba(200, 215, 232, 0.65)';
     ctx.font = '16px "Trebuchet MS", sans-serif';
     ctx.fillText('Basket is empty — time to fish again!', leftX + 20, leftY + 165);
   } else {
-    preview.forEach((fish, idx) => {
+    for (let idx = 0; idx < preview.length; idx++) {
+      const fish = preview[idx];
       const fy = leftY + 118 + idx * 46;
       const sp = getSpeciesById(fish.speciesId);
       drawRoundedBox(ctx, leftX + 16, fy, leftW - 32, 40, 9);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
       ctx.fill();
-      drawSpeciesFish(ctx, sp, { x: leftX + 52, y: fy + 20, scale: 0.56, facing: 1 });
+      drawSpeciesFish(ctx, sp, { x: leftX + 52, y: fy + 20, scale: 0.54, facing: 1 });
+      ctx.textAlign = 'left';
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 17px "Trebuchet MS", sans-serif';
-      ctx.fillText(`${fish.name} (${fish.weightKg.toFixed(1)} kg)`, leftX + 90, fy + 26);
+      ctx.font = 'bold 16.5px "Trebuchet MS", sans-serif';
+      ctx.fillText(`${fish.name} (${fish.weightKg.toFixed(1)} kg)`, leftX + 90, fy + 26, leftW - 172);
       ctx.textAlign = 'right';
       ctx.fillStyle = '#ffd24c';
       ctx.font = 'bold 17px "Trebuchet MS", sans-serif';
-      ctx.fillText(`+${fish.value}`, leftX + leftW - 28, fy + 26);
-      ctx.textAlign = 'left';
-    });
+      ctx.fillText(`+${fish.value}`, leftX + leftW - 26, fy + 26);
+    }
   }
 
-  // Sell All button
   const sellX = leftX + 18;
   const sellY = leftY + leftH - 114;
   const sellW = leftW - 36;
@@ -461,7 +425,6 @@ function drawShopPanel(ctx, world, input) {
     registerButton(world, 'btn_sell_all', sellX, sellY, sellW, sellH, 'sell_all');
   }
 
-  // End Day button
   const endY = leftY + leftH - 52;
   drawRoundedBox(ctx, sellX, endY, sellW, 40, 10);
   ctx.fillStyle = input.hoverRegionId === 'btn_end_day' ? 'rgba(248, 178, 86, 0.34)' : 'rgba(248, 178, 86, 0.18)';
@@ -478,46 +441,35 @@ function drawShopPanel(ctx, world, input) {
   const rightX = leftX + leftW + 22;
   const rightW = w - leftW - 74;
 
-  // Rod upgrade card
   drawUpgradeCard(ctx, world, input, {
-    id: 'btn_buy_rod',
-    x: rightX,
-    y: leftY,
-    w: rightW,
-    h: 126,
+    id: 'btn_buy_rod', x: rightX, y: leftY, w: rightW, h: 126, action: 'buy_rod', accent: '#56c2e6',
     category: `ACTIVE ROD: ${rod.name.toUpperCase()} (LV.${rod.level})`,
     title: nextRod ? `Upgrade: ${nextRod.name}` : 'Max Rod Equipped',
-    desc: nextRod ? nextRod.desc : 'Full reach & best tension control active.',
+    desc: nextRod ? nextRod.desc : 'Full reach, widest safe zone & maximum drag control.',
     cost: nextRod ? nextRod.cost : null,
-    action: 'buy_rod',
-    accent: '#56c2e6',
   });
 
-  // Boat upgrade card
   drawUpgradeCard(ctx, world, input, {
-    id: 'btn_buy_boat',
-    x: rightX,
-    y: leftY + 140,
-    w: rightW,
-    h: 126,
+    id: 'btn_buy_boat', x: rightX, y: leftY + 140, w: rightW, h: 126, action: 'buy_boat', accent: '#63e29a',
     category: `ACTIVE BOAT: ${boat.name.toUpperCase()} (LV.${boat.level})`,
     title: nextBoat ? `Upgrade: ${nextBoat.name}` : 'Glass Lantern Boat Active',
-    desc: nextBoat ? nextBoat.desc : 'All Glass Lake spots unlocked, 18-fish capacity.',
+    desc: nextBoat ? nextBoat.desc : 'All 3 spots unlocked, 18-fish basket & +20% sell bonus.',
     cost: nextBoat ? nextBoat.cost : null,
-    action: 'buy_boat',
-    accent: '#63e29a',
   });
 
-  // Special Bait section (2 cards side by side)
   const baitY = leftY + 282;
   const baitH = leftH - 282;
   const baitW = (rightW - 16) / 2;
-  const specialBaits = BAITS.filter((b) => !b.infinite);
+  let specialIdx = 0;
 
-  specialBaits.forEach((bait, idx) => {
-    const bx = rightX + idx * (baitW + 16);
+  for (let i = 0; i < BAITS.length; i++) {
+    const bait = BAITS[i];
+    if (bait.infinite) continue;
+    const bx = rightX + specialIdx * (baitW + 16);
+    specialIdx += 1;
     const stock = world.baitStock[bait.id] || 0;
     const canAfford = world.coins >= bait.packCost;
+
     drawRoundedBox(ctx, bx, baitY, baitW, baitH, 14);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
     ctx.fill();
@@ -531,15 +483,15 @@ function drawShopPanel(ctx, world, input) {
     ctx.fillText(`BAIT [${bait.key}] • STOCK: ${stock}`, bx + 16, baitY + 26);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 22px "Trebuchet MS", sans-serif';
-    ctx.fillText(`${bait.name} (+${bait.packQty})`, bx + 16, baitY + 56);
+    ctx.font = 'bold 21px "Trebuchet MS", sans-serif';
+    ctx.fillText(`${bait.name} (+${bait.packQty})`, bx + 16, baitY + 54, baitW - 32);
 
     ctx.fillStyle = '#c8d6e8';
-    ctx.font = '14px "Trebuchet MS", sans-serif';
-    wrapShortText(ctx, bait.desc, bx + 16, baitY + 80, baitW - 32, 19);
+    ctx.font = '13.5px "Trebuchet MS", sans-serif';
+    wrapShortText(ctx, bait.desc, bx + 16, baitY + 78, baitW - 32, 18);
 
     const btnId = `btn_buy_bait_${bait.id}`;
-    const btnY = baitY + baitH - 52;
+    const btnY = baitY + baitH - 50;
     drawRoundedBox(ctx, bx + 16, btnY, baitW - 32, 38, 10);
     ctx.fillStyle = canAfford
       ? input.hoverRegionId === btnId
@@ -554,7 +506,7 @@ function drawShopPanel(ctx, world, input) {
     if (canAfford) {
       registerButton(world, btnId, bx + 16, btnY, baitW - 32, 38, 'buy_bait', bait.id);
     }
-  });
+  }
   ctx.restore();
 }
 
@@ -579,12 +531,12 @@ function drawUpgradeCard(ctx, world, input, cfg) {
   ctx.fillText(cfg.category, cfg.x + 18, cfg.y + 26, cfg.w - 36);
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 24px "Trebuchet MS", sans-serif';
-  ctx.fillText(cfg.title, cfg.x + 18, cfg.y + 60, textMaxW);
+  ctx.font = 'bold 23px "Trebuchet MS", sans-serif';
+  ctx.fillText(cfg.title, cfg.x + 18, cfg.y + 59, textMaxW);
 
   ctx.fillStyle = '#d0dced';
-  ctx.font = '15px "Trebuchet MS", sans-serif';
-  ctx.fillText(cfg.desc, cfg.x + 18, cfg.y + 92, textMaxW);
+  ctx.font = '14.5px "Trebuchet MS", sans-serif';
+  ctx.fillText(cfg.desc, cfg.x + 18, cfg.y + 91, textMaxW);
 
   drawRoundedBox(ctx, btnX, btnY, btnW, btnH, 11);
   if (cfg.cost === null) {
@@ -619,20 +571,8 @@ function drawDaySummaryPanel(ctx, world, input) {
   const x = (VIEW_WIDTH - w) / 2;
   const y = 136;
 
-  drawPanelFrame(
-    ctx,
-    world,
-    input,
-    x,
-    y,
-    w,
-    h,
-    `SUNSET SUMMARY • DAY ${sum.day}`,
-    sum.reached
-      ? `Daily goal reached! Bonus +${sum.bonus} Coins added to your wallet.`
-      : 'The sun has set. Plan your best strategy for tomorrow!',
-    false,
-  );
+  const sub = sum.reached ? `Daily goal reached! Bonus +${sum.bonus} Coins added to your wallet.` : 'Twilight has fallen at 19:00. Rest up for a fresh 15:00 start tomorrow!';
+  drawPanelFrame(ctx, world, input, x, y, w, h, `SUNSET SUMMARY • DAY ${sum.day}`, sub, false);
 
   ctx.save();
   const rows = [
@@ -643,7 +583,8 @@ function drawDaySummaryPanel(ctx, world, input) {
     ['Coins Right Now', `${world.coins} Coins`],
   ];
 
-  rows.forEach(([label, value], idx) => {
+  for (let idx = 0; idx < rows.length; idx++) {
+    const [label, value] = rows[idx];
     const ry = y + 98 + idx * 48;
     drawRoundedBox(ctx, x + 32, ry, w - 64, 40, 10);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
@@ -656,8 +597,8 @@ function drawDaySummaryPanel(ctx, world, input) {
     ctx.textAlign = 'right';
     ctx.fillStyle = idx === 1 || idx === 4 ? '#ffd24c' : '#ffffff';
     ctx.font = 'bold 19px "Trebuchet MS", sans-serif';
-    ctx.fillText(value, x + w - 48, ry + 26);
-  });
+    ctx.fillText(value, x + w - 48, ry + 26, w - 230);
+  }
 
   const bx = x + w / 2 - 150;
   const by = y + h - 72;
@@ -678,7 +619,8 @@ function wrapShortText(ctx, text, x, y, maxWidth, lineHeight) {
   const words = text.split(' ');
   let line = '';
   let offsetY = 0;
-  for (const word of words) {
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i];
     const test = line ? `${line} ${word}` : word;
     if (ctx.measureText(test).width > maxWidth && line) {
       ctx.fillText(line, x, y + offsetY);
