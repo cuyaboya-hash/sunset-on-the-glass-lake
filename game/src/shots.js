@@ -1,4 +1,4 @@
-// Konstruktor state deterministik kaya untuk mode tangkapan layar (?shot=cover|fight|log|shop&seed=1).
+// Rich deterministic state builder for screenshot mode (?shot=cover|fight|log|shop&seed=1).
 
 import { LAKEBED_Y, WATERLINE_Y, getDailyTargetCoins } from './config.js';
 import { getSpeciesById } from './species.js';
@@ -9,6 +9,7 @@ function makeCatchEntry(speciesId, lengthCm, weightKg, value, clock, spotName, i
   return {
     speciesId: sp.id,
     name: sp.name,
+    nameEn: sp.nameEn,
     rarity: sp.rarity,
     lengthCm,
     weightKg,
@@ -88,7 +89,7 @@ export function createShotWorld(shotName, seed = 1) {
   world.frozenShot = shotName;
   world.time = 14.6;
   world.day = 2;
-  world.targetCoins = getDailyTargetCoins(2); // 250 Koin
+  world.targetCoins = getDailyTargetCoins(2); // 250 Coins
   world.rodLevel = 2;
   world.boatLevel = 2;
   world.coins = 420;
@@ -97,12 +98,12 @@ export function createShotWorld(shotName, seed = 1) {
   world.activePanel = null;
 
   const sampleLog = [
-    makeCatchEntry('arwana_kaca', 102, 7.8, 195, 17 * 60 + 42, 'Dermaga Kayu', true),
-    makeCatchEntry('toman_bara', 91, 6.4, 126, 17 * 60 + 28, 'Teluk Teratai', true),
-    makeCatchEntry('patin_pelangi', 76, 4.6, 102, 17 * 60 + 12, 'Dermaga Kayu', false),
-    makeCatchEntry('belida_perak', 62, 3.2, 74, 16 * 60 + 54, 'Teluk Teratai', false),
-    makeCatchEntry('gurame_emas', 44, 2.4, 48, 16 * 60 + 36, 'Dermaga Kayu', false),
-    makeCatchEntry('nila_senja', 29, 1.15, 24, 16 * 60 + 18, 'Dermaga Kayu', false),
+    makeCatchEntry('arwana_kaca', 102, 7.8, 195, 17 * 60 + 42, 'Wooden Pier', true),
+    makeCatchEntry('toman_bara', 91, 6.4, 126, 17 * 60 + 28, 'Lily Pad Bay', true),
+    makeCatchEntry('patin_pelangi', 76, 4.6, 102, 17 * 60 + 12, 'Wooden Pier', false),
+    makeCatchEntry('belida_perak', 62, 3.2, 74, 16 * 60 + 54, 'Lily Pad Bay', false),
+    makeCatchEntry('gurame_emas', 44, 2.4, 48, 16 * 60 + 36, 'Wooden Pier', false),
+    makeCatchEntry('nila_senja', 29, 1.15, 24, 16 * 60 + 18, 'Wooden Pier', false),
   ];
 
   world.allTimeRecords = {
@@ -116,10 +117,10 @@ export function createShotWorld(shotName, seed = 1) {
   };
 
   if (shotName === 'cover') {
-    world.spotIndex = 0; // Dermaga Kayu
-    world.clockMinutes = 17 * 60 + 46; // Senja Emas puncak
+    world.spotIndex = 0; // Wooden Pier
+    world.clockMinutes = 17 * 60 + 46; // Peak Golden Dusk
     world.dayEarnedCoins = 72;
-    world.basket = sampleLog.slice(2, 6); // 4 ikan di keranjang
+    world.basket = sampleLog.slice(2, 6); // 4 fish in the basket
     world.dayLog = sampleLog.slice(1, 6);
     world.castState = 'fighting';
     world.fishMood = 'calm';
@@ -149,7 +150,7 @@ export function createShotWorld(shotName, seed = 1) {
   }
 
   if (shotName === 'fight') {
-    world.spotIndex = 1; // Teluk Teratai (di atas perahu + daun teratai)
+    world.spotIndex = 1; // Lily Pad Bay (on the boat + lily pads)
     world.clockMinutes = 18 * 60 + 4;
     world.dayEarnedCoins = 120;
     world.basket = sampleLog.slice(2, 6);
@@ -200,12 +201,12 @@ export function createShotWorld(shotName, seed = 1) {
     world.basket = sampleLog.slice(0, 5);
     world.dayLog = sampleLog;
     world.activePanel = 'shop';
-    world.shopFeedback = 'Hasil tangkapan melimpah! Jual ikan atau naikkan joran & perahu.';
+    world.shopFeedback = 'Great haul! Sell fish or upgrade your rod & boat.';
     populateShowcaseSchool(world, null);
     return world;
   }
 
-  // Fallback jika nama shot tidak dikenal: mulai bermain langsung tanpa tutorial
+  // Fallback for an unknown shot name: start playing right away without the tutorial
   world.frozenShot = null;
   world.activePanel = null;
   return world;

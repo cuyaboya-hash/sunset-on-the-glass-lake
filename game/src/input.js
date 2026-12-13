@@ -1,4 +1,4 @@
-// Pengelola input mouse dan keyboard untuk Senja di Danau Kaca.
+// Mouse and keyboard input handling for Senja di Danau Kaca.
 
 import { BAITS, VIEW_HEIGHT, VIEW_WIDTH } from './config.js';
 import {

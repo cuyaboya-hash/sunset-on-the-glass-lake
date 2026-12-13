@@ -1,5 +1,5 @@
-// Server statis lokal untuk memainkan dan mengambil screenshot "Senja di Danau Kaca".
-// Jalankan: node serve.ts [--port 8080]
+// Local static server for playing and taking screenshots of "Senja di Danau Kaca" (Sunset on the Glass Lake).
+// Run: node serve.ts [--port 8080]
 
 import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -36,24 +36,24 @@ const server = createServer((req, res) => {
   try {
     relPath = decodeURIComponent(reqUrl.pathname);
   } catch {
-    res.writeHead(400).end('Permintaan tidak valid');
+    res.writeHead(400).end('Invalid request');
     return;
   }
   if (relPath.endsWith('/')) relPath += 'index.html';
 
   const fullPath = resolve(join(gameDir, normalize(relPath)));
   if (fullPath !== gameDir && !fullPath.startsWith(gameDir + sep)) {
-    res.writeHead(403).end('Akses ditolak');
+    res.writeHead(403).end('Access denied');
     return;
   }
 
   let fileSize = 0;
   try {
     const info = statSync(fullPath);
-    if (!info.isFile()) throw new Error('bukan berkas');
+    if (!info.isFile()) throw new Error('not a file');
     fileSize = info.size;
   } catch {
-    res.writeHead(404).end('Berkas tidak ditemukan');
+    res.writeHead(404).end('File not found');
     return;
   }
 
@@ -67,5 +67,5 @@ const server = createServer((req, res) => {
 });
 
 server.listen(port, '127.0.0.1', () => {
-  console.log(`Senja di Danau Kaca aktif di http://127.0.0.1:${port}`);
+  console.log(`Senja di Danau Kaca running at http://127.0.0.1:${port}`);
 });

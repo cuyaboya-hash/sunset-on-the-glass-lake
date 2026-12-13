@@ -1,4 +1,4 @@
-// Renderer anatomi 2D prosedural untuk 10 spesies ikan Indonesia di air, di tali, dan di panel UI.
+// Procedural 2D fish anatomy renderer for the 10 Indonesian species: in the water, on the line, and in UI panels.
 
 export function drawSpeciesFish(ctx, species, options = {}) {
   const {
@@ -35,17 +35,17 @@ export function drawSpeciesFish(ctx, species, options = {}) {
     ctx.restore();
   }
 
-  // Ekor bergerak dinamis
+  // Dynamically swaying tail
   ctx.save();
   ctx.translate(-dims.rx * 0.88, 0);
   ctx.rotate(tailWag);
   drawTailFin(ctx, shape, dims, pal);
   ctx.restore();
 
-  // Sirip punggung & sirip perut
+  // Dorsal & pelvic fins
   drawDorsalAndVentralFins(ctx, shape, dims, pal, tailWag);
 
-  // Badan utama bergradasi punggung ke perut
+  // Main body with a back-to-belly gradient
   const bodyGrad = ctx.createLinearGradient(0, -dims.ry, 0, dims.ry);
   bodyGrad.addColorStop(0, pal.body);
   bodyGrad.addColorStop(0.58, pal.body);
@@ -55,13 +55,13 @@ export function drawSpeciesFish(ctx, species, options = {}) {
   traceBodyPath(ctx, shape, dims);
   ctx.fill();
 
-  // Corak khas spesies di dalam bentuk badan
+  // Species-specific pattern inside the body shape
   ctx.save();
   traceBodyPath(ctx, shape, dims);
   ctx.clip();
   drawSpeciesPattern(ctx, species, dims, pal);
 
-  // Kilau punggung atas (cahaya senja)
+  // Sheen along the upper back (dusk light)
   const sheenGrad = ctx.createLinearGradient(0, -dims.ry, 0, 0);
   sheenGrad.addColorStop(0, 'rgba(255, 245, 214, 0.34)');
   sheenGrad.addColorStop(1, 'rgba(255, 245, 214, 0)');
@@ -69,20 +69,20 @@ export function drawSpeciesFish(ctx, species, options = {}) {
   ctx.fillRect(-dims.rx, -dims.ry, dims.rx * 2, dims.ry);
   ctx.restore();
 
-  // Garis tepi halus agar siluet tajam terbaca
+  // Thin outline so the silhouette reads sharply
   ctx.strokeStyle = 'rgba(12, 18, 28, 0.55)';
   ctx.lineWidth = 1.4;
   traceBodyPath(ctx, shape, dims);
   ctx.stroke();
 
-  // Garis insang
+  // Gill line
   ctx.strokeStyle = 'rgba(18, 24, 34, 0.45)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.arc(dims.rx * 0.42, 0, dims.ry * 0.62, Math.PI * 0.68, Math.PI * 1.32);
   ctx.stroke();
 
-  // Sirip dada (pectoral)
+  // Pectoral fin
   ctx.save();
   ctx.translate(dims.rx * 0.22, dims.ry * 0.25);
   ctx.rotate(0.28 + Math.sin(swimPhase * 1.3) * 0.14);
@@ -93,12 +93,12 @@ export function drawSpeciesFish(ctx, species, options = {}) {
   ctx.fill();
   ctx.restore();
 
-  // Kumis / sungut untuk Baung, Gurame, Patin, Arwana
+  // Barbels / whiskers for Baung, Gurame, Patin, Arwana
   if (species.whiskers) {
     drawWhiskers(ctx, shape, dims, pal);
   }
 
-  // Mata berkilau
+  // Shiny eye
   const eyeX = dims.rx * 0.66;
   const eyeY = -dims.ry * 0.18;
   const eyeR = Math.max(2.6, dims.ry * 0.18);
@@ -145,21 +145,21 @@ function traceBodyPath(ctx, shape, dims) {
   const { rx, ry } = dims;
   ctx.beginPath();
   if (shape === 'knife') {
-    // Belida: punggung melengkung tinggi, perut datar panjang
+    // Belida: high arched back, long flat belly
     ctx.moveTo(rx, 0);
     ctx.bezierCurveTo(rx * 0.72, -ry * 0.45, rx * 0.25, -ry * 1.25, -rx * 0.35, -ry * 0.85);
     ctx.quadraticCurveTo(-rx * 0.82, -ry * 0.45, -rx, 0);
     ctx.quadraticCurveTo(-rx * 0.35, ry * 0.95, rx * 0.45, ry * 0.78);
     ctx.quadraticCurveTo(rx * 0.85, ry * 0.52, rx, 0);
   } else if (shape === 'arowana') {
-    // Arwana: ramping panjang, mulut menengadah khas ikan naga
+    // Arwana: long and slender, with the upturned mouth typical of dragon fish
     ctx.moveTo(rx, -ry * 0.22);
     ctx.quadraticCurveTo(rx * 0.3, -ry * 1.02, -rx * 0.78, -ry * 0.62);
     ctx.lineTo(-rx, 0);
     ctx.quadraticCurveTo(-rx * 0.35, ry * 0.98, rx * 0.48, ry * 0.85);
     ctx.quadraticCurveTo(rx * 0.88, ry * 0.65, rx, -ry * 0.22);
   } else if (shape === 'deep') {
-    // Gurame: badan lebar tinggi pipih
+    // Gurame: tall, broad, flattened body
     ctx.moveTo(rx, 0);
     ctx.bezierCurveTo(rx * 0.72, -ry * 1.12, -rx * 0.45, -ry * 1.15, -rx, 0);
     ctx.bezierCurveTo(-rx * 0.45, ry * 1.18, rx * 0.72, ry * 1.1, rx, 0);
@@ -176,13 +176,13 @@ function drawTailFin(ctx, shape, dims, pal) {
   ctx.fillStyle = pal.fin;
   ctx.beginPath();
   if (shape === 'arowana' || shape === 'torpedo') {
-    // Ekor kipas membulat megah
+    // Grand rounded fan tail
     ctx.moveTo(2, 0);
     ctx.quadraticCurveTo(-12, -ry * 1.1, -20, -ry * 0.55);
     ctx.quadraticCurveTo(-24, 0, -20, ry * 0.55);
     ctx.quadraticCurveTo(-12, ry * 1.1, 2, 0);
   } else if (shape === 'shark' || shape === 'catfish') {
-    // Ekor bercabang tajam
+    // Sharply forked tail
     ctx.moveTo(3, 0);
     ctx.lineTo(-18, -ry * 1.2);
     ctx.lineTo(-9, 0);
@@ -204,7 +204,7 @@ function drawDorsalAndVentralFins(ctx, shape, dims, pal, tailWag) {
   const { rx, ry } = dims;
   ctx.fillStyle = pal.fin;
 
-  // Sirip punggung
+  // Dorsal fin
   ctx.beginPath();
   if (shape === 'shark') {
     ctx.moveTo(rx * 0.22, -ry * 0.84);
@@ -225,7 +225,7 @@ function drawDorsalAndVentralFins(ctx, shape, dims, pal, tailWag) {
   ctx.closePath();
   ctx.fill();
 
-  // Sirip anal / bawah
+  // Anal / lower fin
   ctx.beginPath();
   if (shape === 'knife') {
     ctx.moveTo(rx * 0.1, ry * 0.82);
@@ -267,7 +267,7 @@ function drawSpeciesPattern(ctx, species, dims, pal) {
       ctx.fillRect(-rx * 0.7, -ry * 0.04, rx * 1.25, ry * 0.22);
     }
   } else if (pattern === 'ocelli') {
-    // Totol bundar khas ikan Belida
+    // Round ocelli typical of Belida
     for (let i = 0; i < 4; i++) {
       const cx = -rx * 0.12 - i * (rx * 0.2);
       const cy = ry * 0.24 - i * 1.2;
@@ -282,7 +282,7 @@ function drawSpeciesPattern(ctx, species, dims, pal) {
       ctx.fill();
     }
   } else if (pattern === 'scales') {
-    // Sisik berkilau emas-merah Arwana
+    // Shimmering gold-red Arwana scales
     ctx.strokeStyle = 'rgba(255, 240, 175, 0.72)';
     ctx.lineWidth = 1.2;
     for (let row = -1; row <= 1; row++) {
@@ -305,17 +305,17 @@ function drawWhiskers(ctx, shape, dims, pal) {
   ctx.lineWidth = shape === 'arowana' ? 2.1 : 1.4;
   ctx.beginPath();
   if (shape === 'deep') {
-    // Filamen panjang di bawah perut Gurame
+    // Long filaments under the Gurame belly
     ctx.moveTo(rx * 0.35, ry * 0.88);
     ctx.quadraticCurveTo(rx * 0.05, ry * 1.55, -rx * 0.35, ry * 1.48);
   } else if (shape === 'arowana') {
-    // Dua sungut naga di ujung rahang bawah
+    // Two dragon barbels at the tip of the lower jaw
     ctx.moveTo(rx * 0.96, -ry * 0.05);
     ctx.quadraticCurveTo(rx * 1.18, -ry * 0.45, rx * 1.25, -ry * 0.25);
     ctx.moveTo(rx * 0.94, ry * 0.12);
     ctx.quadraticCurveTo(rx * 1.16, ry * 0.05, rx * 1.22, ry * 0.22);
   } else {
-    // Kumis Baung / Patin
+    // Baung / Patin whiskers
     ctx.moveTo(rx * 0.86, ry * 0.15);
     ctx.quadraticCurveTo(rx * 1.15, ry * 0.55, rx * 0.82, ry * 1.15);
     ctx.moveTo(rx * 0.88, -ry * 0.06);

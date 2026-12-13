@@ -1,4 +1,4 @@
-// Generator angka acak deterministik (Mulberry32) untuk simulasi & tangkapan layar konsisten.
+// Deterministic random number generator (Mulberry32) for consistent simulation and screenshots.
 
 export function createSeededRandom(seed = 1) {
   let state = (seed >>> 0) || 1;

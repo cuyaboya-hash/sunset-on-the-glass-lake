@@ -1,9 +1,11 @@
-// Katalog 10 spesies ikan air tawar Indonesia orisinal dengan ciri visual & perilaku tarikan khas.
+// Catalog of 10 original Indonesian freshwater fish species with distinct looks and fight behavior.
+// `name` keeps the original proper name; `nameEn` is a short English equivalent.
 
 export const FISH_SPECIES = [
   {
     id: 'wader_pari',
     name: 'Wader Pari',
+    nameEn: 'Ray Minnow',
     rarity: 'umum',
     spots: ['dermaga', 'teratai', 'palung'],
     favoritePhases: ['sore', 'senja'],
@@ -26,6 +28,7 @@ export const FISH_SPECIES = [
   {
     id: 'nila_senja',
     name: 'Nila Senja',
+    nameEn: 'Dusk Tilapia',
     rarity: 'umum',
     spots: ['dermaga', 'teratai'],
     favoritePhases: ['sore', 'senja'],
@@ -48,6 +51,7 @@ export const FISH_SPECIES = [
   {
     id: 'mujair_kaca',
     name: 'Mujair Kaca',
+    nameEn: 'Glass Tilapia',
     rarity: 'umum',
     spots: ['dermaga', 'palung'],
     favoritePhases: ['sore', 'magrib'],
@@ -70,6 +74,7 @@ export const FISH_SPECIES = [
   {
     id: 'gabus_lumut',
     name: 'Gabus Lumut',
+    nameEn: 'Moss Snakehead',
     rarity: 'tidak_umum',
     spots: ['dermaga', 'teratai'],
     favoritePhases: ['sore', 'senja'],
@@ -92,6 +97,7 @@ export const FISH_SPECIES = [
   {
     id: 'gurame_emas',
     name: 'Gurame Emas',
+    nameEn: 'Golden Gourami',
     rarity: 'tidak_umum',
     spots: ['dermaga', 'teratai'],
     favoritePhases: ['senja', 'magrib'],
@@ -114,6 +120,7 @@ export const FISH_SPECIES = [
   {
     id: 'baung_sungai',
     name: 'Baung Sungai',
+    nameEn: 'River Catfish',
     rarity: 'langka',
     spots: ['dermaga', 'teratai', 'palung'],
     favoritePhases: ['senja', 'magrib'],
@@ -136,6 +143,7 @@ export const FISH_SPECIES = [
   {
     id: 'belida_perak',
     name: 'Belida Perak',
+    nameEn: 'Silver Knifefish',
     rarity: 'langka',
     spots: ['teratai', 'palung'],
     favoritePhases: ['senja', 'magrib'],
@@ -158,6 +166,7 @@ export const FISH_SPECIES = [
   {
     id: 'patin_pelangi',
     name: 'Patin Pelangi',
+    nameEn: 'Rainbow Pangasius',
     rarity: 'epik',
     spots: ['dermaga', 'palung'],
     favoritePhases: ['senja'],
@@ -180,6 +189,7 @@ export const FISH_SPECIES = [
   {
     id: 'toman_bara',
     name: 'Toman Bara',
+    nameEn: 'Ember Snakehead',
     rarity: 'epik',
     spots: ['teratai', 'palung'],
     favoritePhases: ['senja', 'magrib'],
@@ -202,6 +212,7 @@ export const FISH_SPECIES = [
   {
     id: 'arwana_kaca',
     name: 'Arwana Danau Kaca',
+    nameEn: 'Glass Lake Arowana',
     rarity: 'legendaris',
     spots: ['dermaga', 'teratai', 'palung'],
     favoritePhases: ['senja', 'magrib'],

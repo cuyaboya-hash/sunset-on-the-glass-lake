@@ -1,4 +1,4 @@
-// Simulasi inti dunia Senja di Danau Kaca: ikan, lemparan, strike, tension fight, dan siklus hari.
+// Core world simulation for Senja di Danau Kaca: fish, casting, strikes, tension fights, and the day cycle.
 
 import {
   BAITS,
@@ -30,7 +30,7 @@ export function createWorld(seed = 1) {
     rng,
     time: 0,
     day: 1,
-    clockMinutes: DAY_START_MINUTES + 38, // Mulai 16:38 agar senja segera terasa
+    clockMinutes: DAY_START_MINUTES + 38, // Start at 16:38 so the sunset is felt right away
     coins: 65,
     dayEarnedCoins: 0,
     totalEarnedCoins: 0,
@@ -44,11 +44,11 @@ export function createWorld(seed = 1) {
     dayLog: [],
     allTimeRecords: {},
     activePanel: 'tutorial', // null | 'tutorial' | 'log' | 'shop' | 'summary'
-    shopFeedback: 'Jual ikan segar atau tingkatkan perlengkapanmu.',
+    shopFeedback: 'Sell fresh fish or upgrade your gear.',
     statusBanner: '',
     statusBannerTimer: 0,
 
-    // Status pemancingan
+    // Fishing state
     castState: 'idle', // 'idle' | 'charging' | 'casting' | 'waiting' | 'bite' | 'fighting' | 'caught'
     chargePower: 0,
     chargeDir: 1,
@@ -73,7 +73,7 @@ export function createWorld(seed = 1) {
     caughtTimer: 0,
     daySummary: null,
 
-    // Entitas lingkungan
+    // Environment entities
     fishes: [],
     ripples: [],
     splashes: [],
@@ -208,20 +208,20 @@ export function addBubble(world, x, y) {
 
 export function switchSpot(world, delta) {
   if (world.castState !== 'idle') {
-    world.statusBanner = 'Tarik tali dulu sebelum berpindah spot!';
+    world.statusBanner = 'Reel in your line before switching spots!';
     world.statusBannerTimer = 2.0;
     return false;
   }
   const nextIndex = (world.spotIndex + delta + SPOTS.length) % SPOTS.length;
   const targetSpot = SPOTS[nextIndex];
   if (!isSpotUnlocked(world, targetSpot.id)) {
-    world.statusBanner = `Beli perahu di Toko [S] untuk membuka ${targetSpot.name}!`;
+    world.statusBanner = `Buy a boat in Shop [S] to unlock ${targetSpot.name}!`;
     world.statusBannerTimer = 2.6;
     return false;
   }
   world.spotIndex = nextIndex;
   populateSpotFishes(world);
-  world.statusBanner = `Berpindah ke ${targetSpot.name}`;
+  world.statusBanner = `Moved to ${targetSpot.name}`;
   world.statusBannerTimer = 2.0;
   return true;
 }
@@ -231,13 +231,13 @@ export function setSpotByIndex(world, index) {
   if (world.castState !== 'idle') return false;
   const targetSpot = SPOTS[index];
   if (!isSpotUnlocked(world, targetSpot.id)) {
-    world.statusBanner = `Upgrade Perahu di Toko [S] untuk membuka ${targetSpot.name}!`;
+    world.statusBanner = `Upgrade your boat in Shop [S] to unlock ${targetSpot.name}!`;
     world.statusBannerTimer = 2.6;
     return false;
   }
   world.spotIndex = index;
   populateSpotFishes(world);
-  world.statusBanner = `Spot aktif: ${targetSpot.name}`;
+  world.statusBanner = `Active spot: ${targetSpot.name}`;
   world.statusBannerTimer = 2.0;
   return true;
 }
@@ -258,14 +258,14 @@ export function beginActionPress(world, audio) {
   if (world.castState === 'idle') {
     const boat = getActiveBoat(world);
     if (world.basket.length >= boat.basketCap) {
-      world.statusBanner = 'Keranjang penuh! Tekan [S] untuk menjual ikan di Toko.';
+      world.statusBanner = 'Basket full! Press [S] to sell fish at the Shop.';
       world.statusBannerTimer = 2.8;
       return;
     }
     const bait = getActiveBait(world);
     if (!bait.infinite && (world.baitStock[bait.id] || 0) <= 0) {
       world.selectedBaitId = 'cacing';
-      world.statusBanner = 'Umpan khusus habis — kembali ke Cacing Tanah.';
+      world.statusBanner = 'Special bait ran out — back to Earthworm.';
       world.statusBannerTimer = 2.2;
     }
     world.castState = 'charging';
@@ -372,7 +372,7 @@ export function startNextDay(world) {
   world.activePanel = null;
   world.castState = 'idle';
   populateSpotFishes(world);
-  world.statusBanner = `Hari ${world.day} dimulai! Target: ${world.targetCoins} Koin`;
+  world.statusBanner = `Day ${world.day} begins! Goal: ${world.targetCoins} Coins`;
   world.statusBannerTimer = 2.8;
 }
 
@@ -393,7 +393,7 @@ export function updateWorld(world, dt, input, audio) {
     return;
   }
 
-  // Jalankan jam senja
+  // Advance the sunset clock
   const minutesPerSec = (DAY_END_MINUTES - DAY_START_MINUTES) / DAY_DURATION_SECONDS;
   world.clockMinutes += minutesPerSec * clampedDt;
   if (world.clockMinutes >= DAY_END_MINUTES && world.castState !== 'fighting' && world.castState !== 'caught') {
@@ -507,7 +507,7 @@ function updateCastState(world, dt, input, audio) {
     world.bobberY = WATERLINE_Y + Math.sin(world.time * 3.4) * 2.2;
 
     if (input.isActionHeld) {
-      // Menarik umpan pelan ke atas / mendekat untuk mengatur kedalaman
+      // Slowly pull the bait up / closer to adjust its depth
       world.hookPos.y = Math.max(WATERLINE_Y + 14, world.hookPos.y - 110 * dt);
       world.hookPos.x -= 85 * dt;
       world.rodBend = 0.22;
@@ -534,14 +534,14 @@ function updateCastState(world, dt, input, audio) {
       world.hookPos.y = world.biteFish.y;
     }
     if (world.biteTimer <= 0) {
-      // Terlambat menarik
+      // Too late to strike
       if (world.biteFish) {
         world.biteFish.state = 'flee';
         world.biteFish.vx = (world.biteFish.x > 650 ? 1 : -1) * 220;
       }
       world.biteFish = null;
       world.castState = 'waiting';
-      world.statusBanner = 'Terlambat menyentak! Ikan kabur.';
+      world.statusBanner = 'Missed the strike! The fish got away.';
       world.statusBannerTimer = 2.0;
     }
     return;
@@ -573,7 +573,7 @@ function updateFightingState(world, dt, input, audio) {
   const tip = getAnglerRodTip(world);
   const sp = fish.species;
 
-  // Pergantian pola ikan: tenang vs berontak (harus dibaca pemain!)
+  // Fish behavior alternates between calm and thrashing (the player must read it!)
   world.moodTimer -= dt;
   if (world.moodTimer <= 0) {
     if (world.fishMood === 'calm') {
@@ -626,7 +626,7 @@ function updateFightingState(world, dt, input, audio) {
     }
   }
 
-  // Gerakkan ikan secara dramatis mendekat ke pemancing sesuai reelProgress
+  // Dramatically move the fish toward the angler according to reelProgress
   const startFightX = Math.max(480, world.castTargetX);
   const desiredX = startFightX - (startFightX - (tip.tipX + 125)) * world.reelProgress;
   const desiredY =
@@ -642,11 +642,11 @@ function updateFightingState(world, dt, input, audio) {
     addBubble(world, fish.x, fish.y);
   }
 
-  // Cek putus atau lepas
+  // Check for a snapped line or an escape
   if (world.lineTension >= 0.99) {
     world.overTensionTimer += dt;
     if (world.overTensionTimer >= 0.38) {
-      loseActiveFish(world, audio, 'Tali putus! Lepas tombol saat ikan berontak.');
+      loseActiveFish(world, audio, 'Line snapped! Let go when the fish thrashes.');
       return;
     }
   } else {
@@ -656,14 +656,14 @@ function updateFightingState(world, dt, input, audio) {
   if (world.lineTension <= 0.04) {
     world.slackTimer += dt;
     if (world.slackTimer >= 1.35) {
-      loseActiveFish(world, audio, 'Tali terlalu kendur — ikan berhasil melepaskan diri!');
+      loseActiveFish(world, audio, 'Line too slack — the fish broke free!');
       return;
     }
   } else {
     world.slackTimer = Math.max(0, world.slackTimer - dt * 2);
   }
 
-  // Berhasil mendaratkan ikan!
+  // Fish landed!
   if (world.reelProgress >= 1) {
     landActiveFish(world, audio);
   }
@@ -694,6 +694,7 @@ function landActiveFish(world, audio) {
   const catchEntry = {
     speciesId: sp.id,
     name: sp.name,
+    nameEn: sp.nameEn,
     rarity: sp.rarity,
     lengthCm: fish.lengthCm,
     weightKg: fish.weightKg,
@@ -710,7 +711,7 @@ function landActiveFish(world, audio) {
   world.castState = 'caught';
   world.activeFish = null;
 
-  // Hapus ikan dari danau & spawn pengganti
+  // Remove the fish from the lake & spawn a replacement
   world.fishes = world.fishes.filter((item) => item.id !== fish.id);
   world.fishes.push(spawnLakeFish(world, false));
 
@@ -788,7 +789,7 @@ function updateFishes(world, dt, audio) {
       continue;
     }
 
-    // Berenang santai berpatroli di kedalaman alaminya
+    // Lazily patrol at its natural depth
     fish.x += fish.vx * dt;
     fish.y = fish.homeY + Math.sin(world.time * 1.4 + fish.id * 0.001) * 10;
     fish.facing = fish.vx >= 0 ? 1 : -1;

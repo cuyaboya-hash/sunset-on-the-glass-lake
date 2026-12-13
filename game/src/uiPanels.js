@@ -1,4 +1,4 @@
-// Renderer panel antarmuka overlay: Log Harian, Warung Pancing (Toko), Ringkasan Hari, Tutorial, dan Kartu Tangkapan.
+// Overlay UI panel renderer: Daily Log, Fishing Shop, Day Summary, Tutorial, and the Catch Card.
 
 import {
   BAITS,
@@ -54,7 +54,7 @@ export function drawCatchPopup(ctx, world) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffe29a';
   ctx.font = 'bold 20px "Trebuchet MS", sans-serif';
-  ctx.fillText(item.isNewRecord ? 'TANGKAPAN BARU • REKOR TERBESAR!' : 'IKAN TERTANGKAP!', x + w / 2, y + 34);
+  ctx.fillText(item.isNewRecord ? 'NEW CATCH • BIGGEST EVER!' : 'FISH CAUGHT!', x + w / 2, y + 34);
 
   drawSpeciesFish(ctx, species, {
     x: x + w / 2,
@@ -67,26 +67,29 @@ export function drawCatchPopup(ctx, world) {
 
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 28px "Trebuchet MS", sans-serif';
-  ctx.fillText(item.name, x + w / 2, y + 154);
+  ctx.fillText(item.name, x + w / 2, y + 148);
+  ctx.fillStyle = 'rgba(232, 224, 210, 0.82)';
+  ctx.font = '15px "Trebuchet MS", sans-serif';
+  ctx.fillText(`(${item.nameEn})`, x + w / 2, y + 166);
 
   ctx.fillStyle = rarity.color;
   ctx.font = 'bold 17px "Trebuchet MS", sans-serif';
   ctx.fillText(
-    `${rarity.label.toUpperCase()}  •  ${item.lengthCm} cm  •  ${item.weightKg.toFixed(2)} kg  •  +${item.value} Koin`,
+    `${rarity.label.toUpperCase()}  •  ${item.lengthCm} cm  •  ${item.weightKg.toFixed(2)} kg  •  +${item.value} Coins`,
     x + w / 2,
     y + 184,
   );
 
   ctx.fillStyle = 'rgba(232, 224, 210, 0.72)';
   ctx.font = '14px "Trebuchet MS", sans-serif';
-  ctx.fillText('Klik atau tekan Spasi untuk lanjut memancing', x + w / 2, y + 206);
+  ctx.fillText('Click or press Space to keep fishing', x + w / 2, y + 206);
   ctx.restore();
 }
 
 export function drawActiveOverlay(ctx, world, input) {
   if (!world.activePanel) return;
 
-  // Gelapkan sedikit latar agar pemandangan danau senja tetap terasa di tepi layar
+  // Slightly darken the background so the dusk lake scenery still shows at the screen edges
   ctx.save();
   ctx.fillStyle = 'rgba(9, 10, 22, 0.56)';
   ctx.fillRect(0, 68, VIEW_WIDTH, VIEW_HEIGHT - 68);
@@ -115,7 +118,7 @@ function drawPanelFrame(ctx, world, input, x, y, w, h, title, subtitle, closable
   ctx.strokeStyle = 'rgba(248, 192, 98, 0.72)';
   ctx.stroke();
 
-  // Header panel
+  // Panel header
   drawRoundedBox(ctx, x + 2, y + 2, w - 4, 72, 18);
   ctx.fillStyle = 'rgba(248, 174, 82, 0.12)';
   ctx.fill();
@@ -141,7 +144,7 @@ function drawPanelFrame(ctx, world, input, x, y, w, h, title, subtitle, closable
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
     ctx.font = 'bold 18px "Trebuchet MS", sans-serif';
-    ctx.fillText('Tutup [Esc]', bx + bw / 2, by + 26);
+    ctx.fillText('Close [Esc]', bx + bw / 2, by + 26);
     registerButton(world, 'btn_close_panel', bx, by, bw, bh, 'close_panel');
   }
   ctx.restore();
@@ -162,15 +165,15 @@ function drawTutorialPanel(ctx, world, input) {
     w,
     h,
     'SENJA DI DANAU KACA',
-    'Mancing santai di bawah langit senja — baca gerak ikan, taklukkan sang legenda!',
+    'Sunset on the Glass Lake — a relaxed dusk fishing game. Read the fish, land the legend!',
     false,
   );
 
   const steps = [
-    ['1. Lempar & Atur Kedalaman', 'Tahan klik kiri atau [Spasi] untuk mengisi tenaga lemparan, lalu lepas. Tahan sebentar saat umpan tenggelam untuk mengangkatnya ke ikan target.'],
-    ['2. Sentak Saat Strike', 'Saat pelampung tenggelam dan tanda STRIKE muncul, klik atau tekan [Spasi] tepat waktu untuk mengaitkan ikan.'],
-    ['3. Baca Ikan di Tension Meter', 'Saat ikan TENANG, tahan untuk menggulung di zona hijau. Saat ikan BERONTAK, LEPAS tombol agar tali tidak putus!'],
-    ['4. Jual & Upgrade di Warung [S]', 'Capai target koin harian, jual hasil keranjang, lalu beli Joran, Umpan [1-3], dan Perahu untuk membuka Teluk Teratai & Palung Kaca.'],
+    ['1. Cast & Set Your Depth', 'Hold left click or [Space] to charge your cast, then release. Hold briefly while the bait sinks to lift it toward your target fish.'],
+    ['2. Hook the Fish on the Strike', 'When the bobber sinks and the STRIKE sign appears, click or press [Space] in time to hook the fish.'],
+    ['3. Read the Fish on the Tension Meter', 'While the fish is CALM, hold to reel in the green zone. When it THRASHES, LET GO of the button so the line does not snap!'],
+    ['4. Sell & Upgrade at the Shop [S]', 'Reach the daily coin goal, sell your basket, then buy Rods, Bait [1-3], and Boats to unlock Lily Pad Bay & Glass Trench.'],
   ];
 
   ctx.save();
@@ -199,7 +202,7 @@ function drawTutorialPanel(ctx, world, input) {
   ctx.fillStyle = '#1b1124';
   ctx.textAlign = 'center';
   ctx.font = 'bold 22px "Trebuchet MS", sans-serif';
-  ctx.fillText('MULAI MEMANCING [SPASI]', bx + bw / 2, by + 31, bw - 24);
+  ctx.fillText('START FISHING [SPACE]', bx + bw / 2, by + 31, bw - 24);
   registerButton(world, 'btn_start_fishing', bx, by, bw, bh, 'close_panel');
   ctx.restore();
 }
@@ -221,29 +224,29 @@ function drawLogPanel(ctx, world, input) {
     y,
     w,
     h,
-    `CATATAN TANGKAPAN • HARI ${world.day}`,
-    `Total tangkapan hari ini: ${world.dayLog.length} ekor  |  Rekor spesies tercatat: ${Object.keys(world.allTimeRecords).length}/10`,
+    `CATCH LOG • DAY ${world.day}`,
+    `Fish caught today: ${world.dayLog.length}  |  Species records logged: ${Object.keys(world.allTimeRecords).length}/10`,
   );
 
   ctx.save();
-  // Ringkasan 3 kartu angka besar di atas tabel (sangat terbaca saat screenshot dikecilkan!)
+  // 3 big-number summary cards above the table (very readable even when the screenshot is shrunk!)
   const cards = [
     {
-      label: 'TANGKAPAN HARI INI',
-      val: `${world.dayLog.length} Ekor`,
-      sub: `Keranjang aktif: ${world.basket.length} ikan`,
+      label: 'CAUGHT TODAY',
+      val: `${world.dayLog.length} Fish`,
+      sub: `In basket: ${world.basket.length} fish`,
       accent: '#7cd4ff',
     },
     {
-      label: 'NILAI HASIL HARI INI',
-      val: `${totalDayWorth} Koin`,
-      sub: `Terjual ${world.dayEarnedCoins} + Keranjang ${pendingBasket}`,
+      label: 'VALUE EARNED TODAY',
+      val: `${totalDayWorth} Coins`,
+      sub: `Sold ${world.dayEarnedCoins} + Basket ${pendingBasket}`,
       accent: '#ffd24c',
     },
     {
-      label: `TARGET HARI ${world.day}`,
-      val: targetMet ? 'TERCAPAI ✓' : `${totalDayWorth} / ${world.targetCoins}`,
-      sub: targetMet ? `Melampaui target ${world.targetCoins} Koin!` : `Kurang ${Math.max(0, world.targetCoins - totalDayWorth)} Koin lagi`,
+      label: `DAY ${world.day} GOAL`,
+      val: targetMet ? 'REACHED ✓' : `${totalDayWorth} / ${world.targetCoins}`,
+      sub: targetMet ? `Beat the ${world.targetCoins}-Coin goal!` : `${Math.max(0, world.targetCoins - totalDayWorth)} Coins to go`,
       accent: targetMet ? '#63e29a' : '#ff9a5a',
     },
   ];
@@ -274,7 +277,7 @@ function drawLogPanel(ctx, world, input) {
     ctx.fillText(c.sub, cx + 16, cy + 81);
   });
 
-  // Daftar tangkapan dengan gambar ikan asli dari fishDraw.js
+  // Catch list with the actual fish drawings from fishDraw.js
   const listY = y + 196;
   const rowH = 58;
   const visibleRows = world.dayLog.slice(0, 6);
@@ -286,7 +289,7 @@ function drawLogPanel(ctx, world, input) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#c8d6e8';
     ctx.font = 'bold 22px "Trebuchet MS", sans-serif';
-    ctx.fillText('Belum ada tangkapan hari ini. Lempar kailmu ke Danau Kaca!', x + w / 2, listY + 108);
+    ctx.fillText('No catches yet today. Cast your line into the Glass Lake!', x + w / 2, listY + 108);
   } else {
     visibleRows.forEach((entry, idx) => {
       const ry = listY + idx * (rowH + 4);
@@ -300,7 +303,7 @@ function drawLogPanel(ctx, world, input) {
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Gambar ikan orisinal di sebelah kiri baris
+      // Original fish drawing on the left of the row
       drawSpeciesFish(ctx, sp, {
         x: x + 88,
         y: ry + rowH / 2,
@@ -309,7 +312,7 @@ function drawLogPanel(ctx, world, input) {
         swimPhase: idx * 1.1,
       });
 
-      // Nama & spot
+      // Name & spot
       ctx.textAlign = 'left';
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 21px "Trebuchet MS", sans-serif';
@@ -317,9 +320,9 @@ function drawLogPanel(ctx, world, input) {
 
       ctx.fillStyle = '#b9c9de';
       ctx.font = '14px "Trebuchet MS", sans-serif';
-      ctx.fillText(`${entry.spotName} • ${formatClock(entry.clock)}`, x + 150, ry + 48);
+      ctx.fillText(`${entry.nameEn} • ${entry.spotName} • ${formatClock(entry.clock)}`, x + 150, ry + 48, 268);
 
-      // Badge raritas
+      // Rarity badge
       drawRoundedBox(ctx, x + 430, ry + 14, 134, 30, 8);
       ctx.fillStyle = rarity.bg;
       ctx.fill();
@@ -331,7 +334,7 @@ function drawLogPanel(ctx, world, input) {
       ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
       ctx.fillText(rarity.label.toUpperCase(), x + 497, ry + 34);
 
-      // Ukuran & bobot
+      // Size & weight
       ctx.textAlign = 'left';
       ctx.fillStyle = '#eaf2fc';
       ctx.font = 'bold 20px "Trebuchet MS", sans-serif';
@@ -340,7 +343,7 @@ function drawLogPanel(ctx, world, input) {
       ctx.font = '16px "Trebuchet MS", sans-serif';
       ctx.fillText(`(${entry.lengthCm} cm)`, x + 695, ry + 36);
 
-      // Rekor badge
+      // Record badge
       if (entry.isNewRecord) {
         drawRoundedBox(ctx, x + 782, ry + 15, 92, 28, 7);
         ctx.fillStyle = 'rgba(255, 210, 76, 0.24)';
@@ -348,14 +351,14 @@ function drawLogPanel(ctx, world, input) {
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ffd24c';
         ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
-        ctx.fillText('REKOR ★', x + 828, ry + 34);
+        ctx.fillText('RECORD ★', x + 828, ry + 34);
       }
 
-      // Nilai koin besar di kanan
+      // Large coin value on the right
       ctx.textAlign = 'right';
       ctx.fillStyle = '#ffd24c';
       ctx.font = 'bold 24px "Trebuchet MS", sans-serif';
-      ctx.fillText(`+${entry.value} Koin`, x + w - 44, ry + 38);
+      ctx.fillText(`+${entry.value} Coins`, x + w - 44, ry + 38, 118);
     });
   }
   ctx.restore();
@@ -380,12 +383,12 @@ function drawShopPanel(ctx, world, input) {
     y,
     w,
     h,
-    'WARUNG PANCING DERMAGA',
-    `Koin Anda: ${world.coins} Koin   •   Bonus Harga Perahu: +${Math.round((boat.sellBonus - 1) * 100)}%   •   ${world.shopFeedback}`,
+    'PIER TACKLE SHOP',
+    `Coins: ${world.coins}   •   Boat Sell Bonus: +${Math.round((boat.sellBonus - 1) * 100)}%   •   ${world.shopFeedback}`,
   );
 
   ctx.save();
-  // KOLOM KIRI: Keranjang & Penjualan
+  // LEFT COLUMN: Basket & Sales
   const leftX = x + 26;
   const leftY = y + 88;
   const leftW = 418;
@@ -401,22 +404,22 @@ function drawShopPanel(ctx, world, input) {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffe29a';
   ctx.font = 'bold 23px "Trebuchet MS", sans-serif';
-  ctx.fillText(`KERANJANG (${world.basket.length}/${boat.basketCap})`, leftX + 20, leftY + 34);
+  ctx.fillText(`BASKET (${world.basket.length}/${boat.basketCap})`, leftX + 20, leftY + 34);
 
   ctx.fillStyle = '#ffd24c';
   ctx.font = 'bold 34px "Trebuchet MS", sans-serif';
-  ctx.fillText(`${basketVal} Koin`, leftX + 20, leftY + 76);
+  ctx.fillText(`${basketVal} Coins`, leftX + 20, leftY + 76);
 
   ctx.fillStyle = '#bdd0e6';
   ctx.font = '15px "Trebuchet MS", sans-serif';
-  ctx.fillText(`Pendapatan terjual hari ini: ${world.dayEarnedCoins} Koin`, leftX + 20, leftY + 100);
+  ctx.fillText(`Sales income today: ${world.dayEarnedCoins} Coins`, leftX + 20, leftY + 100);
 
-  // Preview ikan di keranjang
+  // Preview of the fish in the basket
   const preview = world.basket.slice(0, 5);
   if (preview.length === 0) {
     ctx.fillStyle = 'rgba(200, 215, 232, 0.65)';
     ctx.font = '16px "Trebuchet MS", sans-serif';
-    ctx.fillText('Keranjang kosong — siap memancing lagi!', leftX + 20, leftY + 165);
+    ctx.fillText('Basket is empty — time to fish again!', leftX + 20, leftY + 165);
   } else {
     preview.forEach((fish, idx) => {
       const fy = leftY + 118 + idx * 46;
@@ -436,7 +439,7 @@ function drawShopPanel(ctx, world, input) {
     });
   }
 
-  // Tombol Jual Semua
+  // Sell All button
   const sellX = leftX + 18;
   const sellY = leftY + leftH - 114;
   const sellW = leftW - 36;
@@ -452,12 +455,12 @@ function drawShopPanel(ctx, world, input) {
   ctx.textAlign = 'center';
   ctx.fillStyle = canSell ? '#0b2217' : '#96a5b8';
   ctx.font = 'bold 21px "Trebuchet MS", sans-serif';
-  ctx.fillText(canSell ? `JUAL SEMUA (+${basketVal} KOIN)` : 'KERANJANG KOSONG', sellX + sellW / 2, sellY + 34);
+  ctx.fillText(canSell ? `SELL ALL (+${basketVal} COINS)` : 'BASKET EMPTY', sellX + sellW / 2, sellY + 34);
   if (canSell) {
     registerButton(world, 'btn_sell_all', sellX, sellY, sellW, sellH, 'sell_all');
   }
 
-  // Tombol Akhiri Hari
+  // End Day button
   const endY = leftY + leftH - 52;
   drawRoundedBox(ctx, sellX, endY, sellW, 40, 10);
   ctx.fillStyle = input.hoverRegionId === 'btn_end_day' ? 'rgba(248, 178, 86, 0.34)' : 'rgba(248, 178, 86, 0.18)';
@@ -467,44 +470,44 @@ function drawShopPanel(ctx, world, input) {
   ctx.stroke();
   ctx.fillStyle = '#ffe3a8';
   ctx.font = 'bold 16px "Trebuchet MS", sans-serif';
-  ctx.fillText('Akhiri Hari & Lihat Ringkasan', sellX + sellW / 2, endY + 26);
+  ctx.fillText('End Day & View Summary', sellX + sellW / 2, endY + 26);
   registerButton(world, 'btn_end_day', sellX, endY, sellW, 40, 'end_day');
 
-  // KOLOM KANAN: Upgrade Joran, Perahu & Umpan Khusus
+  // RIGHT COLUMN: Rod, Boat & Special Bait upgrades
   const rightX = leftX + leftW + 22;
   const rightW = w - leftW - 74;
 
-  // Kartu Upgrade Joran
+  // Rod upgrade card
   drawUpgradeCard(ctx, world, input, {
     id: 'btn_buy_rod',
     x: rightX,
     y: leftY,
     w: rightW,
     h: 126,
-    category: `JORAN AKTIF: ${rod.name.toUpperCase()} (LV.${rod.level})`,
-    title: nextRod ? `Upgrade: ${nextRod.name}` : 'Joran Maksimal Terpasang',
-    desc: nextRod ? nextRod.desc : 'Jangkauan penuh & kontrol tegangan tertinggi sudah aktif.',
+    category: `ACTIVE ROD: ${rod.name.toUpperCase()} (LV.${rod.level})`,
+    title: nextRod ? `Upgrade: ${nextRod.name}` : 'Max Rod Equipped',
+    desc: nextRod ? nextRod.desc : 'Full reach & best tension control active.',
     cost: nextRod ? nextRod.cost : null,
     action: 'buy_rod',
     accent: '#56c2e6',
   });
 
-  // Kartu Upgrade Perahu
+  // Boat upgrade card
   drawUpgradeCard(ctx, world, input, {
     id: 'btn_buy_boat',
     x: rightX,
     y: leftY + 140,
     w: rightW,
     h: 126,
-    category: `PERAHU AKTIF: ${boat.name.toUpperCase()} (LV.${boat.level})`,
-    title: nextBoat ? `Upgrade: ${nextBoat.name}` : 'Perahu Lentera Kaca Aktif',
-    desc: nextBoat ? nextBoat.desc : 'Semua spot Danau Kaca terbuka dengan kapasitas 18 ikan.',
+    category: `ACTIVE BOAT: ${boat.name.toUpperCase()} (LV.${boat.level})`,
+    title: nextBoat ? `Upgrade: ${nextBoat.name}` : 'Glass Lantern Boat Active',
+    desc: nextBoat ? nextBoat.desc : 'All Glass Lake spots unlocked, 18-fish capacity.',
     cost: nextBoat ? nextBoat.cost : null,
     action: 'buy_boat',
     accent: '#63e29a',
   });
 
-  // Bagian Umpan Khusus (2 kartu sejajar)
+  // Special Bait section (2 cards side by side)
   const baitY = leftY + 282;
   const baitH = leftH - 282;
   const baitW = (rightW - 16) / 2;
@@ -524,7 +527,7 @@ function drawShopPanel(ctx, world, input) {
     ctx.textAlign = 'left';
     ctx.fillStyle = bait.color;
     ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
-    ctx.fillText(`UMPAN [${bait.key}] • STOK: ${stock}`, bx + 16, baitY + 26);
+    ctx.fillText(`BAIT [${bait.key}] • STOCK: ${stock}`, bx + 16, baitY + 26);
 
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 22px "Trebuchet MS", sans-serif';
@@ -546,7 +549,7 @@ function drawShopPanel(ctx, world, input) {
     ctx.textAlign = 'center';
     ctx.fillStyle = canAfford ? '#1a1120' : '#96a5b8';
     ctx.font = 'bold 17px "Trebuchet MS", sans-serif';
-    ctx.fillText(`Beli ${bait.packCost} Koin`, bx + baitW / 2, btnY + 25);
+    ctx.fillText(`Buy ${bait.packCost} Coins`, bx + baitW / 2, btnY + 25);
     if (canAfford) {
       registerButton(world, btnId, bx + 16, btnY, baitW - 32, 38, 'buy_bait', bait.id);
     }
@@ -588,7 +591,7 @@ function drawUpgradeCard(ctx, world, input, cfg) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#8ef0b8';
     ctx.font = 'bold 17px "Trebuchet MS", sans-serif';
-    ctx.fillText('MAKSIMAL ✓', btnX + btnW / 2, btnY + 30);
+    ctx.fillText('MAXED ✓', btnX + btnW / 2, btnY + 30);
   } else {
     ctx.fillStyle = canAfford
       ? input.hoverRegionId === cfg.id
@@ -599,7 +602,7 @@ function drawUpgradeCard(ctx, world, input, cfg) {
     ctx.textAlign = 'center';
     ctx.fillStyle = canAfford ? '#1a1120' : '#96a5b8';
     ctx.font = 'bold 19px "Trebuchet MS", sans-serif';
-    ctx.fillText(`Beli ${cfg.cost} Koin`, btnX + btnW / 2, btnY + 31);
+    ctx.fillText(`Buy ${cfg.cost} Coins`, btnX + btnW / 2, btnY + 31);
     if (canAfford) {
       registerButton(world, cfg.id, btnX, btnY, btnW, btnH, cfg.action);
     }
@@ -622,20 +625,20 @@ function drawDaySummaryPanel(ctx, world, input) {
     y,
     w,
     h,
-    `RINGKASAN SENJA • HARI ${sum.day}`,
+    `SUNSET SUMMARY • DAY ${sum.day}`,
     sum.reached
-      ? `Target harian tercapai! Bonus +${sum.bonus} Koin ditambahkan ke dompet.`
-      : 'Matahari telah terbenam. Siapkan strategi terbaik untuk esok hari!',
+      ? `Daily goal reached! Bonus +${sum.bonus} Coins added to your wallet.`
+      : 'The sun has set. Plan your best strategy for tomorrow!',
     false,
   );
 
   ctx.save();
   const rows = [
-    ['Jumlah Tangkapan', `${sum.catchCount} ekor`],
-    ['Total Nilai Hari Ini', `${sum.totalValue} Koin`],
-    ['Target Pendapatan Harian', `${sum.targetCoins} Koin (${sum.reached ? 'TERCAPAI ✓' : 'BELUM TERCAPAI'})`],
-    ['Ikan Terbesar', sum.biggest ? `${sum.biggest.name} — ${sum.biggest.weightKg.toFixed(2)} kg (${sum.biggest.lengthCm} cm)` : 'Belum ada tangkapan'],
-    ['Total Koin Sekarang', `${world.coins} Koin`],
+    ['Fish Caught', `${sum.catchCount} fish`],
+    ['Total Value Today', `${sum.totalValue} Coins`],
+    ['Daily Earnings Goal', `${sum.targetCoins} Coins (${sum.reached ? 'REACHED ✓' : 'NOT REACHED'})`],
+    ['Biggest Fish', sum.biggest ? `${sum.biggest.name} — ${sum.biggest.weightKg.toFixed(2)} kg (${sum.biggest.lengthCm} cm)` : 'No catches yet'],
+    ['Coins Right Now', `${world.coins} Coins`],
   ];
 
   rows.forEach(([label, value], idx) => {
@@ -664,7 +667,7 @@ function drawDaySummaryPanel(ctx, world, input) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#1b1124';
   ctx.font = 'bold 21px "Trebuchet MS", sans-serif';
-  ctx.fillText(`LANJUT KE HARI ${sum.day + 1} [SPASI]`, bx + bw / 2, by + 31);
+  ctx.fillText(`START DAY ${sum.day + 1} [SPACE]`, bx + bw / 2, by + 31);
   registerButton(world, 'btn_next_day', bx, by, bw, bh, 'next_day');
   ctx.restore();
 }

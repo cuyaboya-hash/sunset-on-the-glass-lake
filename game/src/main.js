@@ -1,4 +1,4 @@
-// Titik masuk utama game Senja di Danau Kaca: inisialisasi canvas responsif, audio, input, dan loop animasi.
+// Main entry point of Senja di Danau Kaca: responsive canvas setup, audio, input, and the animation loop.
 
 import { createAudioEngine } from './audio.js';
 import { VIEW_HEIGHT, VIEW_WIDTH } from './config.js';
@@ -49,7 +49,7 @@ function bootGame() {
   const world = shot ? createShotWorld(shot, seed) : createWorld(seed);
   const input = createInputController(canvas, world, audio);
 
-  // Render awal langsung agar mode screenshot deterministik siap pada frame pertama
+  // Render once immediately so screenshot mode is deterministic and ready on the first frame
   renderGame(ctx, world, input, audio);
 
   if (world.frozenShot) {

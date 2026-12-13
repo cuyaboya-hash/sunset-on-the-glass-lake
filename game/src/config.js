@@ -1,4 +1,4 @@
-// Konstanta dunia, spot pemancingan, fase waktu senja, dan katalog peningkatan perlengkapan.
+// World constants, fishing spots, dusk time phases, and the gear upgrade catalog.
 
 export const VIEW_WIDTH = 1280;
 export const VIEW_HEIGHT = 720;
@@ -7,12 +7,12 @@ export const LAKEBED_Y = 678;
 
 export const DAY_START_MINUTES = 16 * 60; // 16:00
 export const DAY_END_MINUTES = 19 * 60;   // 19:00
-export const DAY_DURATION_SECONDS = 165;  // Durasi 1 hari bermain nyata (detik)
+export const DAY_DURATION_SECONDS = 165;  // Real-time length of one in-game day (seconds)
 
 export const TIME_PHASES = [
   {
     id: 'sore',
-    label: 'Sore Cerah',
+    label: 'Afternoon',
     startMin: 16 * 60,
     endMin: 17 * 60 + 10,
     rareBonus: 1.0,
@@ -26,7 +26,7 @@ export const TIME_PHASES = [
   },
   {
     id: 'senja',
-    label: 'Senja Emas',
+    label: 'Golden Dusk',
     startMin: 17 * 60 + 10,
     endMin: 18 * 60 + 15,
     rareBonus: 1.35,
@@ -40,7 +40,7 @@ export const TIME_PHASES = [
   },
   {
     id: 'magrib',
-    label: 'Magrib Ungu',
+    label: 'Purple Dusk',
     startMin: 18 * 60 + 15,
     endMin: 19 * 60 + 1,
     rareBonus: 1.45,
@@ -57,8 +57,8 @@ export const TIME_PHASES = [
 export const SPOTS = [
   {
     id: 'dermaga',
-    name: 'Dermaga Kayu',
-    subtitle: 'Air tenang dekat lentera dermaga',
+    name: 'Wooden Pier',
+    subtitle: 'Calm water by the pier lantern',
     requiredBoatLevel: 1,
     maxDepthMeters: 8,
     anglerX: 218,
@@ -72,8 +72,8 @@ export const SPOTS = [
   },
   {
     id: 'teratai',
-    name: 'Teluk Teratai',
-    subtitle: 'Perairan rimbun sarang predator air tawar',
+    name: 'Lily Pad Bay',
+    subtitle: 'Lush waters, lair of freshwater predators',
     requiredBoatLevel: 2,
     maxDepthMeters: 12,
     anglerX: 248,
@@ -87,8 +87,8 @@ export const SPOTS = [
   },
   {
     id: 'palung',
-    name: 'Palung Kaca',
-    subtitle: 'Jurang jernih habitat ikan legendaris',
+    name: 'Glass Trench',
+    subtitle: 'Clear abyss, home of legendary fish',
     requiredBoatLevel: 3,
     maxDepthMeters: 17,
     anglerX: 244,
@@ -105,8 +105,8 @@ export const SPOTS = [
 export const ROD_UPGRADES = [
   {
     level: 1,
-    name: 'Joran Bambu Tua',
-    desc: 'Lentur untuk ikan harian di tepian dermaga.',
+    name: 'Old Bamboo Rod',
+    desc: 'Flexible, good for everyday pier fishing.',
     cost: 0,
     castRangeMult: 0.72,
     safeZoneWidth: 0.34,
@@ -116,8 +116,8 @@ export const ROD_UPGRADES = [
   },
   {
     level: 2,
-    name: 'Joran Rotan Emas',
-    desc: 'Lemparan +22% lebih jauh & kendali tali lebih stabil.',
+    name: 'Golden Rattan Rod',
+    desc: '+22% cast distance & steadier line control.',
     cost: 150,
     castRangeMult: 0.88,
     safeZoneWidth: 0.42,
@@ -127,8 +127,8 @@ export const ROD_UPGRADES = [
   },
   {
     level: 3,
-    name: 'Joran Karbon Kaca',
-    desc: 'Jangkauan penuh, zona aman lebar & tenaga tarik tinggi.',
+    name: 'Glass Carbon Rod',
+    desc: 'Full reach, wide safe zone & strong pull.',
     cost: 340,
     castRangeMult: 1.0,
     safeZoneWidth: 0.50,
@@ -141,30 +141,30 @@ export const ROD_UPGRADES = [
 export const BOAT_UPGRADES = [
   {
     level: 1,
-    name: 'Dermaga & Ember Kayu',
-    desc: 'Memancing dari Dermaga Kayu. Kapasitas 10 ikan.',
+    name: 'Pier & Wooden Bucket',
+    desc: 'Fish from the Wooden Pier. Holds 10 fish.',
     cost: 0,
     basketCap: 10,
     sellBonus: 1.0,
-    unlocksSpot: 'Dermaga Kayu',
+    unlocksSpot: 'Wooden Pier',
   },
   {
     level: 2,
-    name: 'Perahu Sampan Kayu',
-    desc: 'Buka spot Teluk Teratai, keranjang 14 ikan, +10% harga.',
+    name: 'Wooden Sampan',
+    desc: 'Unlocks Lily Pad Bay, 14 fish, +10% sell price.',
     cost: 190,
     basketCap: 14,
     sellBonus: 1.1,
-    unlocksSpot: 'Teluk Teratai',
+    unlocksSpot: 'Lily Pad Bay',
   },
   {
     level: 3,
-    name: 'Perahu Lentera Kaca',
-    desc: 'Buka spot Palung Kaca, keranjang 18 ikan, +20% harga.',
+    name: 'Glass Lantern Boat',
+    desc: 'Unlocks Glass Trench, 18 fish, +20% sell price.',
     cost: 420,
     basketCap: 18,
     sellBonus: 1.2,
-    unlocksSpot: 'Palung Kaca',
+    unlocksSpot: 'Glass Trench',
   },
 ];
 
@@ -172,9 +172,9 @@ export const BAITS = [
   {
     id: 'cacing',
     key: '1',
-    name: 'Cacing Tanah',
-    shortName: 'Cacing',
-    desc: 'Umpan harian tak terbatas, cocok untuk semua ikan.',
+    name: 'Earthworm',
+    shortName: 'Worm',
+    desc: 'Unlimited everyday bait, works on all fish.',
     packCost: 0,
     packQty: 0,
     infinite: true,
@@ -187,9 +187,9 @@ export const BAITS = [
   {
     id: 'pelet',
     key: '2',
-    name: 'Pelet Emas',
-    shortName: 'Pelet Emas',
-    desc: 'Harum madu; memikat Gurame, Baung & Belida (+20% bobot).',
+    name: 'Golden Pellet',
+    shortName: 'Gold Pellet',
+    desc: 'Honey-scented; lures Gurame, Baung & Belida (+20% weight).',
     packCost: 45,
     packQty: 6,
     infinite: false,
@@ -202,9 +202,9 @@ export const BAITS = [
   {
     id: 'udang',
     key: '3',
-    name: 'Udang Kaca',
-    shortName: 'Udang Kaca',
-    desc: 'Umpan hidup bercahaya; incaran Patin, Toman & Arwana (+38% bobot).',
+    name: 'Glass Shrimp',
+    shortName: 'Shrimp',
+    desc: 'Glowing live bait for Patin, Toman & Arwana (+38% weight).',
     packCost: 85,
     packQty: 5,
     infinite: false,
@@ -217,11 +217,11 @@ export const BAITS = [
 ];
 
 export const RARITY_META = {
-  umum: { label: 'Umum', color: '#a8c6d8', bg: 'rgba(168, 198, 216, 0.22)' },
-  tidak_umum: { label: 'Tidak Umum', color: '#6ee09e', bg: 'rgba(110, 224, 158, 0.22)' },
-  langka: { label: 'Langka', color: '#5cb8ff', bg: 'rgba(92, 184, 255, 0.24)' },
-  epik: { label: 'Epik', color: '#d48cff', bg: 'rgba(212, 140, 255, 0.25)' },
-  legendaris: { label: 'Legendaris', color: '#ffd24c', bg: 'rgba(255, 210, 76, 0.28)' },
+  umum: { label: 'Common', color: '#a8c6d8', bg: 'rgba(168, 198, 216, 0.22)' },
+  tidak_umum: { label: 'Uncommon', color: '#6ee09e', bg: 'rgba(110, 224, 158, 0.22)' },
+  langka: { label: 'Rare', color: '#5cb8ff', bg: 'rgba(92, 184, 255, 0.24)' },
+  epik: { label: 'Epic', color: '#d48cff', bg: 'rgba(212, 140, 255, 0.25)' },
+  legendaris: { label: 'Legendary', color: '#ffd24c', bg: 'rgba(255, 210, 76, 0.28)' },
 };
 
 export function getDailyTargetCoins(dayNumber) {

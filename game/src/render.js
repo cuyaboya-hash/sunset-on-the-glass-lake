@@ -1,5 +1,5 @@
-// Renderer utama dunia Senja di Danau Kaca: langit senja, gunung, refleksi air, dermaga, perahu,
-// siluet pemancing, tali pancing, ikan bawah air, kunang-kunang, indikator strike, tension meter, dan HUD.
+// Main world renderer for Senja di Danau Kaca: dusk sky, mountains, water reflections, pier, boat,
+// angler silhouette, fishing line, underwater fish, fireflies, strike indicator, tension meter, and HUD.
 
 import {
   BAITS,
@@ -40,31 +40,31 @@ export function renderGame(ctx, world, input, audio) {
   );
   const spot = getCurrentSpot(world);
 
-  // 1. Langit senja, bintang, matahari & awan
+  // 1. Dusk sky, stars, sun & clouds
   drawSunsetSky(ctx, world, phase, dayProgress);
 
-  // 2. Pegunungan berlapis & siluet pepohonan tepi danau
+  // 2. Layered mountains & lakeside tree silhouettes
   drawMountainLayers(ctx, dayProgress);
   drawDistantBirds(ctx, world);
 
-  // 3. Permukaan & bagian bawah air Danau Kaca
+  // 3. Surface & underwater part of the Glass Lake
   drawLakeWater(ctx, world, phase, dayProgress, spot);
   drawUnderwaterEnvironment(ctx, world, spot, dayProgress);
 
-  // 4. Ikan berenang di bawah permukaan air
+  // 4. Fish swimming below the water surface
   drawSwimmingFishes(ctx, world);
 
-  // 5. Dermaga kayu / Perahu & Pemancing siluet + Joran
+  // 5. Wooden pier / boat & angler silhouette + rod
   drawPierOrBoatAndAngler(ctx, world, spot, dayProgress);
 
-  // 6. Tali pancing, pelampung, umpan, cipratan & riak air
+  // 6. Fishing line, bobber, bait, splashes & ripples
   drawFishingLineAndRig(ctx, world);
   drawWaterEffects(ctx, world);
 
-  // 7. Kunang-kunang senja
+  // 7. Dusk fireflies
   drawFireflies(ctx, world, dayProgress);
 
-  // 8. Indikator gameplay kontekstual (charge bar, strike alert, tension meter)
+  // 8. Contextual gameplay indicators (charge bar, strike alert, tension meter)
   if (!world.activePanel) {
     drawChargeMeter(ctx, world);
     drawStrikeIndicator(ctx, world);
@@ -72,14 +72,14 @@ export function renderGame(ctx, world, input, audio) {
     drawCatchPopup(ctx, world);
   }
 
-  // 9. HUD Atas (di luar air!) dan Dock Umpan Bawah
+  // 9. Top HUD (above the water!) and bottom bait dock
   drawTopHud(ctx, world, input, audio, phase, spot);
   if (!world.activePanel) {
     drawBottomDock(ctx, world, input);
     drawStatusBanner(ctx, world);
   }
 
-  // 10. Overlay Panel (Tutorial, Log, Toko, Ringkasan Hari)
+  // 10. Panel overlays (Tutorial, Log, Shop, Day Summary)
   drawActiveOverlay(ctx, world, input);
 }
 
@@ -91,7 +91,7 @@ function drawSunsetSky(ctx, world, phase, dayProgress) {
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, VIEW_WIDTH, WATERLINE_Y + 4);
 
-  // Bintang redup muncul saat mendekati Magrib
+  // Faint stars appear as twilight approaches
   const starAlpha = Math.max(0, (dayProgress - 0.35) * 1.3);
   if (starAlpha > 0.02) {
     ctx.save();
@@ -107,7 +107,7 @@ function drawSunsetSky(ctx, world, phase, dayProgress) {
     ctx.restore();
   }
 
-  // Matahari terbenam dengan halo cahaya senja berlapis
+  // Setting sun with a layered dusk-light halo
   const sunX = 835 - dayProgress * 45;
   const sunY = 175 + dayProgress * 124;
   const sunRadius = 46;
@@ -129,7 +129,7 @@ function drawSunsetSky(ctx, world, phase, dayProgress) {
   ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
   ctx.fill();
 
-  // Awan senja bergradasi hangat
+  // Warm gradient dusk clouds
   const clouds = [
     { x: 240, y: 128, w: 190, h: 24 },
     { x: 520, y: 112, w: 235, h: 28 },
@@ -153,7 +153,7 @@ function drawSunsetSky(ctx, world, phase, dayProgress) {
 }
 
 function drawMountainLayers(ctx, dayProgress) {
-  // Lapis 1: Pegunungan jauh berkabut hangat
+  // Layer 1: Distant, warmly hazed mountains
   ctx.fillStyle = dayProgress > 0.7 ? '#2c1e44' : '#57335e';
   ctx.beginPath();
   ctx.moveTo(0, WATERLINE_Y);
@@ -165,14 +165,14 @@ function drawMountainLayers(ctx, dayProgress) {
   ctx.closePath();
   ctx.fill();
 
-  // Kabut lembut di kaki pegunungan jauh
+  // Soft mist at the foot of the distant mountains
   const mist = ctx.createLinearGradient(0, 255, 0, WATERLINE_Y);
   mist.addColorStop(0, 'rgba(255, 168, 108, 0)');
   mist.addColorStop(1, 'rgba(255, 168, 108, 0.28)');
   ctx.fillStyle = mist;
   ctx.fillRect(0, 255, VIEW_WIDTH, WATERLINE_Y - 255);
 
-  // Lapis 2: Bukit tengah
+  // Layer 2: Middle hills
   ctx.fillStyle = dayProgress > 0.7 ? '#1d1533' : '#382147';
   ctx.beginPath();
   ctx.moveTo(0, WATERLINE_Y);
@@ -184,7 +184,7 @@ function drawMountainLayers(ctx, dayProgress) {
   ctx.closePath();
   ctx.fill();
 
-  // Lapis 3: Siluet hutan & tepian dekat di kiri & kanan
+  // Layer 3: Forest silhouettes & near shores on the left & right
   ctx.fillStyle = '#181129';
   ctx.beginPath();
   ctx.moveTo(0, WATERLINE_Y);
@@ -201,7 +201,7 @@ function drawMountainLayers(ctx, dayProgress) {
   ctx.closePath();
   ctx.fill();
 
-  // Siluet pepohonan tepi danau
+  // Lakeside tree silhouettes
   const treeXs = [36, 78, 122, 168, 1138, 1188, 1236];
   treeXs.forEach((tx, idx) => {
     const h = 42 + (idx % 3) * 14;
@@ -233,7 +233,7 @@ function drawDistantBirds(ctx, world) {
 }
 
 function drawLakeWater(ctx, world, phase, dayProgress, spot) {
-  // Gradasi badan air dari permukaan reflektif hingga palung dalam
+  // Water body gradient from the reflective surface down to the deep trench
   const waterGrad = ctx.createLinearGradient(0, WATERLINE_Y, 0, VIEW_HEIGHT);
   waterGrad.addColorStop(0, phase.waterSurface);
   waterGrad.addColorStop(0.14, '#1b475e');
@@ -242,11 +242,11 @@ function drawLakeWater(ctx, world, phase, dayProgress, spot) {
   ctx.fillStyle = waterGrad;
   ctx.fillRect(0, WATERLINE_Y, VIEW_WIDTH, VIEW_HEIGHT - WATERLINE_Y);
 
-  // Overlay warna khas spot
+  // Spot-specific color overlay
   ctx.fillStyle = spot.waterTint;
   ctx.fillRect(0, WATERLINE_Y + 26, VIEW_WIDTH, VIEW_HEIGHT - WATERLINE_Y - 26);
 
-  // Jalur refleksi matahari senja di atas air (Danau Kaca)
+  // Dusk sun reflection path on the water (Glass Lake)
   const sunX = 835 - dayProgress * 45;
   const reflGrad = ctx.createLinearGradient(0, WATERLINE_Y, 0, WATERLINE_Y + 95);
   reflGrad.addColorStop(0, 'rgba(255, 206, 114, 0.52)');
@@ -255,7 +255,7 @@ function drawLakeWater(ctx, world, phase, dayProgress, spot) {
   ctx.fillStyle = reflGrad;
   ctx.fillRect(sunX - 180, WATERLINE_Y, 360, 95);
 
-  // Garis-garis riak kilau cahaya matahari
+  // Glittering ripple lines of sunlight
   ctx.save();
   for (let i = 0; i < 16; i++) {
     const ry = WATERLINE_Y + 4 + i * 5.2;
@@ -265,14 +265,14 @@ function drawLakeWater(ctx, world, phase, dayProgress, spot) {
     ctx.fillRect(sunX - width / 2 + offset, ry, width, 2.2);
   }
 
-  // Garis cakrawala permukaan air berkilau
+  // Shimmering horizon line of the water surface
   const surfLine = ctx.createLinearGradient(0, WATERLINE_Y - 2, 0, WATERLINE_Y + 8);
   surfLine.addColorStop(0, 'rgba(255, 224, 166, 0.85)');
   surfLine.addColorStop(1, 'rgba(255, 224, 166, 0)');
   ctx.fillStyle = surfLine;
   ctx.fillRect(0, WATERLINE_Y - 1, VIEW_WIDTH, 9);
 
-  // Riak horizontal halus sepanjang danau
+  // Soft horizontal ripples across the lake
   ctx.strokeStyle = 'rgba(255, 224, 178, 0.16)';
   ctx.lineWidth = 1.3;
   for (let i = 0; i < 12; i++) {
@@ -288,7 +288,7 @@ function drawLakeWater(ctx, world, phase, dayProgress, spot) {
 
 function drawUnderwaterEnvironment(ctx, world, spot, dayProgress) {
   ctx.save();
-  // Sinar matahari miring menembus Danau Kaca (god rays)
+  // Slanted sunbeams piercing the Glass Lake (god rays)
   const rayAlpha = Math.max(0.03, 0.11 - dayProgress * 0.05);
   for (let i = 0; i < 5; i++) {
     const rx = 440 + i * 165;
@@ -305,7 +305,7 @@ function drawUnderwaterEnvironment(ctx, world, spot, dayProgress) {
     ctx.fill();
   }
 
-  // Dasar danau & bebatuan
+  // Lakebed & rocks
   const bedGrad = ctx.createLinearGradient(0, LAKEBED_Y - 18, 0, VIEW_HEIGHT);
   bedGrad.addColorStop(0, spot.crystalBed ? '#14263d' : '#182b33');
   bedGrad.addColorStop(1, '#09121a');
@@ -321,7 +321,7 @@ function drawUnderwaterEnvironment(ctx, world, spot, dayProgress) {
   ctx.closePath();
   ctx.fill();
 
-  // Kristal kaca di Palung Kaca
+  // Glass crystals in the Glass Trench
   if (spot.crystalBed) {
     const crystals = [410, 620, 880, 1090];
     crystals.forEach((cx, idx) => {
@@ -335,7 +335,7 @@ function drawUnderwaterEnvironment(ctx, world, spot, dayProgress) {
     });
   }
 
-  // Rumput air bergoyang lembut di dasar danau
+  // Water grass swaying gently on the lakebed
   const weeds = [320, 355, 510, 540, 740, 768, 960, 1002, 1170, 1205];
   weeds.forEach((wx, idx) => {
     const h = 48 + (idx % 4) * 20;
@@ -349,12 +349,12 @@ function drawUnderwaterEnvironment(ctx, world, spot, dayProgress) {
     ctx.stroke();
   });
 
-  // Daun & bunga teratai di Spot Teluk Teratai
+  // Lily pads & flowers at the Lily Pad Bay spot
   if (spot.lilyPads) {
     const pads = [450, 520, 770, 835, 1060, 1125];
     pads.forEach((px, idx) => {
       const bob = Math.sin(world.time * 2 + idx) * 1.8;
-      // Tangkai bawah air
+      // Underwater stems
       ctx.strokeStyle = 'rgba(34, 96, 70, 0.45)';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -362,13 +362,13 @@ function drawUnderwaterEnvironment(ctx, world, spot, dayProgress) {
       ctx.quadraticCurveTo(px + 12, WATERLINE_Y + 150, px - 8, LAKEBED_Y);
       ctx.stroke();
 
-      // Daun teratai
+      // Lily pad
       ctx.fillStyle = '#2d7d57';
       ctx.beginPath();
       ctx.ellipse(px, WATERLINE_Y + 3 + bob, 26, 6.5, 0, 0.2, Math.PI * 1.9);
       ctx.fill();
 
-      // Bunga teratai merah muda-krem pada beberapa daun
+      // Pink-cream lotus flowers on some pads
       if (idx % 2 === 0) {
         ctx.fillStyle = '#f8a5c2';
         ctx.beginPath();
@@ -416,7 +416,7 @@ function drawPierOrBoatAndAngler(ctx, world, spot, dayProgress) {
 
   ctx.save();
   if (spot.id === 'dermaga') {
-    // Tiang pancang dermaga + bayangan di air
+    // Pier pilings + shadows on the water
     const pilings = [42, 118, 194, 256];
     for (const px of pilings) {
       ctx.fillStyle = '#2d1c17';
@@ -425,7 +425,7 @@ function drawPierOrBoatAndAngler(ctx, world, spot, dayProgress) {
       ctx.fillRect(px - 7, 412, 14, 52);
     }
 
-    // Dek papan kayu dermaga
+    // Pier wooden plank deck
     ctx.fillStyle = '#4e3123';
     ctx.fillRect(0, 316, 272, 18);
     ctx.fillStyle = '#6c4430';
@@ -435,7 +435,7 @@ function drawPierOrBoatAndAngler(ctx, world, spot, dayProgress) {
     ctx.fillStyle = '#291711';
     ctx.fillRect(0, 332, 272, 6);
 
-    // Tiang & Lentera hangat di ujung dermaga
+    // Post & warm lantern at the end of the pier
     ctx.fillStyle = '#382218';
     ctx.fillRect(244, 248, 8, 72);
     ctx.fillRect(244, 248, 22, 5);
@@ -455,7 +455,7 @@ function drawPierOrBoatAndAngler(ctx, world, spot, dayProgress) {
     ctx.lineWidth = 1.6;
     ctx.strokeRect(lx - 5, ly - 7, 10, 14);
 
-    // Keranjang tangkapan kayu di dermaga (menampilkan ikan kecil saat terisi)
+    // Wooden catch basket on the pier (shows small fish when filled)
     ctx.fillStyle = '#6e472b';
     drawRoundedBox(ctx, 148, 294, 42, 24, 5);
     ctx.fill();
@@ -473,19 +473,19 @@ function drawPierOrBoatAndAngler(ctx, world, spot, dayProgress) {
       ctx.fill();
     }
 
-    // Perahu sampan kecil tertambat di tepi kiri-bawah dermaga
+    // Small sampan boat moored at the lower-left edge of the pier
     drawWoodenBoat(ctx, 88, WATERLINE_Y + 6 + Math.sin(world.time * 1.9) * 2.2, 0.72, world.boatLevel);
   } else {
-    // Di Spot 2 & 3, pemancing berada langsung di atas perahu kayu!
+    // On Spots 2 & 3, the angler sits right on the wooden boat!
     drawWoodenBoat(ctx, spot.anglerX - 18, WATERLINE_Y + 4 + boatBob, 1.05, world.boatLevel);
   }
 
-  // Siluet Pemancing bertopi caping khas Nusantara
+  // Angler silhouette wearing a traditional Nusantara caping hat
   const ax = spot.anglerX;
   const ay = spot.anglerY + boatBob;
   ctx.fillStyle = '#151024';
 
-  // Tubuh & bahu
+  // Body & shoulders
   ctx.beginPath();
   ctx.moveTo(ax - 15, ay);
   ctx.lineTo(ax - 12, ay - 34);
@@ -494,7 +494,7 @@ function drawPierOrBoatAndAngler(ctx, world, spot, dayProgress) {
   ctx.closePath();
   ctx.fill();
 
-  // Lengan memegang joran
+  // Arm holding the rod
   ctx.strokeStyle = '#151024';
   ctx.lineWidth = 7;
   ctx.lineCap = 'round';
@@ -503,7 +503,7 @@ function drawPierOrBoatAndAngler(ctx, world, spot, dayProgress) {
   ctx.lineTo(tip.baseX, tip.baseY);
   ctx.stroke();
 
-  // Kepala & topi caping Nusantara
+  // Head & Nusantara caping hat
   ctx.beginPath();
   ctx.arc(ax, ay - 47, 9.5, 0, Math.PI * 2);
   ctx.fill();
@@ -515,7 +515,7 @@ function drawPierOrBoatAndAngler(ctx, world, spot, dayProgress) {
   ctx.closePath();
   ctx.fill();
 
-  // Rim cahaya senja pada topi & bahu pemancing
+  // Dusk rim light on the hat & the angler's shoulders
   ctx.strokeStyle = `rgba(255, 198, 118, ${(0.55 - dayProgress * 0.15).toFixed(2)})`;
   ctx.lineWidth = 1.6;
   ctx.beginPath();
@@ -523,7 +523,7 @@ function drawPierOrBoatAndAngler(ctx, world, spot, dayProgress) {
   ctx.lineTo(ax + 23, ay - 51);
   ctx.stroke();
 
-  // Joran melengkung elastis (quadratic bezier)
+  // Elastically bending rod (quadratic bezier)
   const rod = getActiveRod(world);
   const ctrlX = (tip.baseX + tip.tipX) * 0.5 - world.rodBend * 14;
   const ctrlY = (tip.baseY + tip.tipY) * 0.5 - 32 - world.rodBend * 22;
@@ -536,7 +536,7 @@ function drawPierOrBoatAndAngler(ctx, world, spot, dayProgress) {
   ctx.quadraticCurveTo(ctrlX, ctrlY, tip.tipX, tip.tipY);
   ctx.stroke();
 
-  // Reel kecil pada gagang joran
+  // Small reel on the rod handle
   ctx.fillStyle = '#e8c47a';
   ctx.beginPath();
   ctx.arc(tip.baseX + 6, tip.baseY + 2, 4.5, 0, Math.PI * 2);
@@ -550,13 +550,13 @@ function drawWoodenBoat(ctx, cx, cy, scale, boatLevel) {
   ctx.translate(cx, cy);
   ctx.scale(scale, scale);
 
-  // Bayangan perahu di air
+  // Boat shadow on the water
   ctx.fillStyle = 'rgba(8, 14, 24, 0.36)';
   ctx.beginPath();
   ctx.ellipse(0, 12, 86, 9, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Lambung perahu
+  // Boat hull
   ctx.fillStyle = boatLevel >= 3 ? '#3b2540' : '#4a2b1d';
   ctx.beginPath();
   ctx.moveTo(-88, -14);
@@ -568,7 +568,7 @@ function drawWoodenBoat(ctx, cx, cy, scale, boatLevel) {
   ctx.closePath();
   ctx.fill();
 
-  // Garis aksen kayu emas/biru
+  // Gold/blue wood accent stripe
   ctx.strokeStyle = boatLevel >= 3 ? '#6ce8ff' : '#d89b52';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
@@ -576,7 +576,7 @@ function drawWoodenBoat(ctx, cx, cy, scale, boatLevel) {
   ctx.lineTo(82, -8);
   ctx.stroke();
 
-  // Lentera haluan untuk Perahu Lentera Kaca (Lv 3) atau Sampan (Lv 2)
+  // Bow lantern for the Glass Lantern Boat (Lv 3) or Sampan (Lv 2)
   if (boatLevel >= 2) {
     ctx.strokeStyle = '#24140e';
     ctx.lineWidth = 3;
@@ -608,7 +608,7 @@ function drawFishingLineAndRig(ctx, world) {
   const isFight = world.castState === 'fighting';
   const isBite = world.castState === 'bite';
 
-  // Warna tali berubah hangat/menyala saat tegangan tinggi!
+  // Line color turns warm/glowing under high tension!
   if (isFight && world.lineTension > 0.72) {
     ctx.strokeStyle = 'rgba(255, 112, 82, 0.96)';
     ctx.lineWidth = 2.6;
@@ -624,7 +624,7 @@ function drawFishingLineAndRig(ctx, world) {
   ctx.moveTo(tip.tipX, tip.tipY);
 
   if (world.castState === 'waiting' || world.castState === 'bite') {
-    // Dari ujung joran ke pelampung di permukaan air, lalu lurus ke umpan bawah air
+    // From the rod tip to the bobber at the water surface, then straight down to the underwater bait
     const bx = hx;
     const by = world.bobberY;
     const sagX = (tip.tipX + bx) * 0.5;
@@ -633,7 +633,7 @@ function drawFishingLineAndRig(ctx, world) {
     ctx.lineTo(hx, hy);
     ctx.stroke();
 
-    // Pelampung merah-putih
+    // Red-and-white bobber
     ctx.fillStyle = '#e8483c';
     ctx.beginPath();
     ctx.ellipse(bx, by - 3, 5.5, 7, 0, Math.PI, Math.PI * 2);
@@ -643,7 +643,7 @@ function drawFishingLineAndRig(ctx, world) {
     ctx.ellipse(bx, by + 2, 5.5, 6, 0, 0, Math.PI);
     ctx.fill();
   } else if (isFight) {
-    // Tali tegang lurus/sedikit bergetar langsung ke mulut ikan
+    // Taut line, straight or slightly trembling, running directly to the fish's mouth
     const midX = (tip.tipX + hx) * 0.5;
     const vibrate = world.fishMood === 'thrash' ? Math.sin(world.time * 42) * 4 : 0;
     const midY = (tip.tipY + hy) * 0.5 + (1 - world.lineTension) * 28 + vibrate;
@@ -656,7 +656,7 @@ function drawFishingLineAndRig(ctx, world) {
     ctx.stroke();
   }
 
-  // Kail & umpan bercahaya halus bila tidak sedang di mulut ikan
+  // Hook & softly glowing bait when not in the fish's mouth
   if (world.castState === 'waiting' || world.castState === 'casting') {
     ctx.fillStyle = bait.color;
     ctx.beginPath();
@@ -674,7 +674,7 @@ function drawFishingLineAndRig(ctx, world) {
 
 function drawWaterEffects(ctx, world) {
   ctx.save();
-  // Riak melingkar di permukaan air
+  // Circular ripples on the water surface
   for (const r of world.ripples) {
     ctx.strokeStyle = r.color;
     ctx.globalAlpha = Math.max(0, r.alpha);
@@ -684,7 +684,7 @@ function drawWaterEffects(ctx, world) {
     ctx.stroke();
   }
 
-  // Gelembung bawah air
+  // Underwater bubbles
   for (const b of world.bubbles) {
     ctx.strokeStyle = `rgba(214, 244, 255, ${b.alpha.toFixed(2)})`;
     ctx.lineWidth = 1.2;
@@ -693,7 +693,7 @@ function drawWaterEffects(ctx, world) {
     ctx.stroke();
   }
 
-  // Cipratan air
+  // Water splashes
   ctx.globalAlpha = 1;
   for (const p of world.splashes) {
     const alpha = Math.max(0, p.life / p.maxLife);
@@ -742,7 +742,7 @@ function drawChargeMeter(ctx, world) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffe5a8';
   ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
-  ctx.fillText(`DAYA LEMPAR: ${Math.round(world.chargePower * 100)}%`, bx + bw / 2, by - 9);
+  ctx.fillText(`CAST POWER: ${Math.round(world.chargePower * 100)}%`, bx + bw / 2, by - 9);
 
   drawRoundedBox(ctx, bx, by, bw, bh, 8);
   ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
@@ -765,7 +765,7 @@ function drawStrikeIndicator(ctx, world) {
   const ratio = Math.max(0, world.biteTimer / world.biteMaxTime);
 
   ctx.save();
-  // Lingkaran timing menyusut di atas pelampung
+  // Shrinking timing circle above the bobber
   ctx.strokeStyle = 'rgba(255, 210, 76, 0.92)';
   ctx.lineWidth = 4;
   ctx.beginPath();
@@ -782,10 +782,10 @@ function drawStrikeIndicator(ctx, world) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 23px "Trebuchet MS", sans-serif';
-  ctx.fillText('STRIKE! SENTAK!', x, y - 2);
+  ctx.fillText('STRIKE! HOOK IT!', x, y - 2);
   ctx.fillStyle = '#ffe58f';
   ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
-  ctx.fillText('KLIK / TEKAN [SPASI]', x, y + 13);
+  ctx.fillText('CLICK / PRESS [SPACE]', x, y + 13);
   ctx.restore();
 }
 
@@ -798,7 +798,7 @@ function drawTensionHud(ctx, world) {
   const rarity = RARITY_META[sp.rarity] || RARITY_META.umum;
   const isThrash = world.fishMood === 'thrash';
 
-  // Panel Tension ditempatkan rapi di kanan atas (di langit, TIDAK menutupi ikan di air!)
+  // Tension panel placed neatly at the top right (in the sky, NOT covering the fish in the water!)
   const w = 392;
   const h = 158;
   const x = VIEW_WIDTH - w - 22;
@@ -812,7 +812,7 @@ function drawTensionHud(ctx, world) {
   ctx.strokeStyle = isThrash ? '#ff6247' : '#58df9b';
   ctx.stroke();
 
-  // Header spesies & status baca ikan
+  // Species header & fish-reading status
   ctx.textAlign = 'left';
   ctx.fillStyle = rarity.color;
   ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
@@ -822,16 +822,16 @@ function drawTensionHud(ctx, world) {
   ctx.font = 'bold 22px "Trebuchet MS", sans-serif';
   ctx.fillText(sp.name, x + 16, y + 48, w - 16 - 196);
 
-  // Badge instruksi baca ikan
+  // Fish-reading instruction badge
   drawRoundedBox(ctx, x + w - 186, y + 12, 170, 36, 10);
   ctx.fillStyle = isThrash ? 'rgba(255, 86, 64, 0.92)' : 'rgba(46, 196, 118, 0.92)';
   ctx.fill();
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
-  ctx.fillText(isThrash ? 'BERONTAK! LEPAS!' : 'TENANG • GULUNG!', x + w - 101, y + 35);
+  ctx.fillText(isThrash ? 'THRASHING! LET GO!' : 'CALM • REEL IN!', x + w - 101, y + 35);
 
-  // Bar Tension Meter
+  // Tension meter bar
   const barX = x + 16;
   const barY = y + 66;
   const barW = w - 32;
@@ -841,7 +841,7 @@ function drawTensionHud(ctx, world) {
   ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
   ctx.fill();
 
-  // Zona Kendur (kiri), Zona Aman Hijau (tengah), Zona Putus Merah (kanan)
+  // Slack zone (left), green safe zone (middle), red snap zone (right)
   const safeStart = 0.5 - rod.safeZoneWidth * 0.5;
   const safeEnd = 0.5 + rod.safeZoneWidth * 0.5;
   ctx.fillStyle = 'rgba(86, 178, 255, 0.34)';
@@ -851,13 +851,13 @@ function drawTensionHud(ctx, world) {
   ctx.fillStyle = 'rgba(255, 82, 66, 0.62)';
   ctx.fillRect(barX + barW * safeEnd, barY + 2, barW * (1 - safeEnd) - 2, barH - 4);
 
-  // Label kecil di dalam bar
+  // Small label inside the bar
   ctx.font = 'bold 11px "Trebuchet MS", sans-serif';
   ctx.fillStyle = '#eaf6ff';
   ctx.textAlign = 'center';
-  ctx.fillText('ZONA AMAN', barX + barW * 0.5, barY + 17);
+  ctx.fillText('SAFE ZONE', barX + barW * 0.5, barY + 17);
 
-  // Jarum penunjuk tegangan aktif
+  // Needle showing the current tension
   const needleX = barX + Math.max(0, Math.min(1, world.lineTension)) * barW;
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(needleX - 3, barY - 4, 6, barH + 8);
@@ -865,12 +865,12 @@ function drawTensionHud(ctx, world) {
   ctx.lineWidth = 1.5;
   ctx.strokeRect(needleX - 3, barY - 4, 6, barH + 8);
 
-  // Bar Progres Tarikan (Landing)
+  // Reel progress bar (landing)
   const progY = y + 114;
   ctx.textAlign = 'left';
   ctx.fillStyle = '#cde0f5';
   ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
-  ctx.fillText('TARIKAN IKAN', barX, progY - 5);
+  ctx.fillText('REEL PROGRESS', barX, progY - 5);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#ffd24c';
   ctx.fillText(`${Math.round(world.reelProgress * 100)}%`, barX + barW, progY - 5);
@@ -892,33 +892,33 @@ function drawTopHud(ctx, world, input, audio, phase, spot) {
   const targetRatio = Math.min(1, totalDayWorth / Math.max(1, world.targetCoins));
 
   ctx.save();
-  // Bar HUD atas ramping di langit (0..66px), jauh dari permukaan air (344px)
+  // Slim top HUD bar in the sky (0..66px), far from the water surface (344px)
   ctx.fillStyle = 'rgba(13, 15, 30, 0.84)';
   ctx.fillRect(0, 0, VIEW_WIDTH, 66);
   ctx.fillStyle = 'rgba(255, 198, 108, 0.42)';
   ctx.fillRect(0, 65, VIEW_WIDTH, 2);
 
-  // Kiri: Hari, Jam & Fase Senja
+  // Left: Day, clock & dusk phase
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffd573';
   ctx.font = 'bold 21px "Trebuchet MS", sans-serif';
-  ctx.fillText(`HARI ${world.day}  •  ${formatClock(world.clockMinutes)}`, 20, 29);
+  ctx.fillText(`DAY ${world.day}  •  ${formatClock(world.clockMinutes)}`, 20, 29);
   ctx.fillStyle = '#c8d6ea';
   ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
   ctx.fillText(`${phase.label.toUpperCase()}  •  ${spot.name}`, 20, 51);
 
-  // Tombol ganti spot (panah kiri/kanan)
+  // Spot switch buttons (left/right arrows)
   drawHudPill(ctx, world, input, 'btn_prev_spot', 252, 14, 34, 38, '◀', 'prev_spot');
   drawHudPill(ctx, world, input, 'btn_next_spot', 292, 14, 34, 38, '▶', 'next_spot');
 
-  // Tengah-Kiri: Progress Target Harian
+  // Center-left: Daily goal progress
   const tx = 346;
   ctx.textAlign = 'left';
   ctx.fillStyle = '#dce6f5';
   ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
   const met = totalDayWorth >= world.targetCoins;
   ctx.fillText(
-    met ? `TARGET HARI TERCAPAI ✓ (${totalDayWorth} Koin)` : `TARGET HARI: ${totalDayWorth} / ${world.targetCoins} Koin`,
+    met ? `DAILY GOAL MET ✓ (${totalDayWorth} Coins)` : `DAILY GOAL: ${totalDayWorth} / ${world.targetCoins} Coins`,
     tx,
     25,
   );
@@ -929,7 +929,7 @@ function drawTopHud(ctx, world, input, audio, phase, spot) {
   ctx.fillStyle = met ? '#54de94' : '#f5b342';
   ctx.fill();
 
-  // Tengah-Kanan: Koin & Keranjang Terhitung
+  // Center-right: Coins & basket value
   drawRoundedBox(ctx, 610, 10, 152, 46, 11);
   ctx.fillStyle = 'rgba(255, 210, 76, 0.16)';
   ctx.fill();
@@ -938,7 +938,7 @@ function drawTopHud(ctx, world, input, audio, phase, spot) {
   ctx.stroke();
   ctx.fillStyle = '#ffe59c';
   ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
-  ctx.fillText('KOIN ANDA', 624, 26);
+  ctx.fillText('YOUR COINS', 624, 26);
   ctx.fillStyle = '#ffd24c';
   ctx.font = 'bold 23px "Trebuchet MS", sans-serif';
   ctx.fillText(`${world.coins}`, 624, 49);
@@ -951,14 +951,14 @@ function drawTopHud(ctx, world, input, audio, phase, spot) {
   ctx.stroke();
   ctx.fillStyle = '#bce9ff';
   ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
-  ctx.fillText('KERANJANG TANGKAPAN', 788, 26);
+  ctx.fillText('CATCH BASKET', 788, 26);
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 20px "Trebuchet MS", sans-serif';
-  ctx.fillText(`${world.basket.length}/${boat.basketCap} Ikan • ${basketVal} K`, 788, 49);
+  ctx.fillText(`${world.basket.length}/${boat.basketCap} Fish • ${basketVal} Coins`, 788, 49, 190);
 
-  // Kanan: Tombol Log [L], Toko [S], Bantuan [H], Suara [M]
+  // Right: Log [L], Shop [S], Help [H], Sound [M] buttons
   drawHudPill(ctx, world, input, 'btn_hud_log', 1008, 12, 84, 42, 'Log [L]', 'toggle_log', world.activePanel === 'log');
-  drawHudPill(ctx, world, input, 'btn_hud_shop', 1100, 12, 92, 42, 'Toko [S]', 'toggle_shop', world.activePanel === 'shop');
+  drawHudPill(ctx, world, input, 'btn_hud_shop', 1100, 12, 92, 42, 'Shop [S]', 'toggle_shop', world.activePanel === 'shop');
   drawHudPill(ctx, world, input, 'btn_hud_help', 1200, 12, 32, 42, '?', 'toggle_tutorial', world.activePanel === 'tutorial');
   drawHudPill(ctx, world, input, 'btn_hud_mute', 1238, 12, 30, 42, audio && audio.isMuted() ? '✕' : '♪', 'toggle_mute');
 
@@ -986,11 +986,10 @@ function drawHudPill(ctx, world, input, id, x, y, w, h, label, action, active = 
 }
 
 function drawBottomDock(ctx, world, input) {
-  const rod = getActiveRod(world);
   const y = VIEW_HEIGHT - 56;
 
   ctx.save();
-  // Pemilih umpan [1-3] kompak di pojok kiri bawah
+  // Compact bait selector [1-3] at the bottom left
   BAITS.forEach((bait, idx) => {
     const x = 18 + idx * 186;
     const w = 176;
@@ -1023,7 +1022,7 @@ function drawBottomDock(ctx, world, input) {
     registerButton(world, `btn_bait_${bait.id}`, x, y, w, h, 'select_bait', bait.id);
   });
 
-  // Pemilih Spot cepat & info joran di kanan bawah
+  // Quick spot selector at the bottom right
   const spotStartX = VIEW_WIDTH - 492;
   SPOTS.forEach((sp, idx) => {
     const sx = spotStartX + idx * 158;
@@ -1050,16 +1049,16 @@ function drawBottomDock(ctx, world, input) {
     registerButton(world, `btn_spot_${sp.id}`, sx, y, sw, sh, 'select_spot', idx);
   });
 
-  // Petunjuk singkat di tengah bawah saat idle
+  // Short hint at the bottom center while idle
   if (world.castState === 'idle') {
-    const hint = `Tahan Klik / [Spasi] untuk Lempar  •  ${rod.name}`;
-    drawRoundedBox(ctx, 530, y + 4, 240, 34, 9);
+    const hint = 'Hold Click / [Space] to Cast';
+    drawRoundedBox(ctx, 574, y + 4, 206, 34, 9);
     ctx.fillStyle = 'rgba(13, 18, 34, 0.72)';
     ctx.fill();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffe4a8';
     ctx.font = 'bold 13px "Trebuchet MS", sans-serif';
-    ctx.fillText(hint, 650, y + 25);
+    ctx.fillText(hint, 677, y + 25, 190);
   }
   ctx.restore();
 }
@@ -1082,6 +1081,6 @@ function drawStatusBanner(ctx, world) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fff5d6';
   ctx.font = 'bold 17px "Trebuchet MS", sans-serif';
-  ctx.fillText(world.statusBanner, x + w / 2, y + 26);
+  ctx.fillText(world.statusBanner, x + w / 2, y + 26, w - 24);
   ctx.restore();
 }

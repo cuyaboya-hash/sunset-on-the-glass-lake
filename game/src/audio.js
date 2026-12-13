@@ -1,5 +1,5 @@
-// Synthesizer suara WebAudio murni tanpa berkas audio eksternal.
-// Konteks audio hanya diinisialisasi setelah interaksi pengguna pertama.
+// Pure WebAudio sound synthesizer with no external audio files.
+// The audio context is only initialized after the first user interaction.
 
 export function createAudioEngine() {
   let ctx = null;

@@ -1,4 +1,4 @@
-// Logika Warung Pancing Dermaga: penjualan hasil tangkapan, pemilihan umpan, dan upgrade perlengkapan.
+// Pier Tackle Shop logic: selling catches, choosing bait, and gear upgrades.
 
 import { BAITS, BOAT_UPGRADES, ROD_UPGRADES, SPOTS } from './config.js';
 
@@ -30,7 +30,7 @@ export function getBasketSellValue(world) {
 
 export function sellAllBasketFish(world, audio) {
   if (!world.basket.length) {
-    world.shopFeedback = 'Keranjang masih kosong. Pancing ikan dulu!';
+    world.shopFeedback = 'Your basket is empty. Catch some fish first!';
     return 0;
   }
   const earned = getBasketSellValue(world);
@@ -39,7 +39,7 @@ export function sellAllBasketFish(world, audio) {
   world.dayEarnedCoins += earned;
   world.totalEarnedCoins += earned;
   world.basket = [];
-  world.shopFeedback = `Terjual ${count} ikan seharga +${earned} Koin!`;
+  world.shopFeedback = `Sold ${count} fish for +${earned} Coins!`;
   if (audio) audio.playCoinChime();
   return earned;
 }
@@ -47,16 +47,16 @@ export function sellAllBasketFish(world, audio) {
 export function purchaseRodUpgrade(world, audio) {
   const nextRod = getNextRodUpgrade(world);
   if (!nextRod) {
-    world.shopFeedback = 'Joran sudah di tingkat tertinggi!';
+    world.shopFeedback = 'Your rod is already at the highest level!';
     return false;
   }
   if (world.coins < nextRod.cost) {
-    world.shopFeedback = `Koin belum cukup (butuh ${nextRod.cost} Koin).`;
+    world.shopFeedback = `Not enough coins (need ${nextRod.cost} Coins).`;
     return false;
   }
   world.coins -= nextRod.cost;
   world.rodLevel = nextRod.level;
-  world.shopFeedback = `Berhasil membeli ${nextRod.name}!`;
+  world.shopFeedback = `Purchased ${nextRod.name}!`;
   if (audio) audio.playCoinChime();
   return true;
 }
@@ -64,16 +64,16 @@ export function purchaseRodUpgrade(world, audio) {
 export function purchaseBoatUpgrade(world, audio) {
   const nextBoat = getNextBoatUpgrade(world);
   if (!nextBoat) {
-    world.shopFeedback = 'Perahu sudah di tingkat tertinggi!';
+    world.shopFeedback = 'Your boat is already at the highest level!';
     return false;
   }
   if (world.coins < nextBoat.cost) {
-    world.shopFeedback = `Koin belum cukup (butuh ${nextBoat.cost} Koin).`;
+    world.shopFeedback = `Not enough coins (need ${nextBoat.cost} Coins).`;
     return false;
   }
   world.coins -= nextBoat.cost;
   world.boatLevel = nextBoat.level;
-  world.shopFeedback = `Berhasil membuka ${nextBoat.name} & spot ${nextBoat.unlocksSpot}!`;
+  world.shopFeedback = `Unlocked ${nextBoat.name} & the ${nextBoat.unlocksSpot} spot!`;
   if (audio) audio.playCoinChime();
   return true;
 }
@@ -82,13 +82,13 @@ export function purchaseBaitPack(world, baitId, audio) {
   const bait = BAITS.find((item) => item.id === baitId);
   if (!bait || bait.infinite) return false;
   if (world.coins < bait.packCost) {
-    world.shopFeedback = `Koin belum cukup untuk ${bait.name} (${bait.packCost} Koin).`;
+    world.shopFeedback = `Not enough coins for ${bait.name} (${bait.packCost} Coins).`;
     return false;
   }
   world.coins -= bait.packCost;
   world.baitStock[bait.id] = (world.baitStock[bait.id] || 0) + bait.packQty;
   world.selectedBaitId = bait.id;
-  world.shopFeedback = `Membeli +${bait.packQty} ${bait.name}. Langsung terpasang!`;
+  world.shopFeedback = `Bought +${bait.packQty} ${bait.name}. Equipped right away!`;
   if (audio) audio.playCoinChime();
   return true;
 }
@@ -97,12 +97,12 @@ export function selectBait(world, baitId) {
   const bait = BAITS.find((item) => item.id === baitId);
   if (!bait) return false;
   if (!bait.infinite && (world.baitStock[bait.id] || 0) <= 0) {
-    world.statusBanner = `Stok ${bait.name} habis — beli di Toko [S]!`;
+    world.statusBanner = `Out of ${bait.name} — buy more in Shop [S]!`;
     world.statusBannerTimer = 2.6;
     return false;
   }
   world.selectedBaitId = bait.id;
-  world.statusBanner = `Umpan aktif: ${bait.name}`;
+  world.statusBanner = `Active bait: ${bait.name}`;
   world.statusBannerTimer = 1.8;
   return true;
 }
