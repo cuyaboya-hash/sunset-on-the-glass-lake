@@ -480,7 +480,7 @@ function drawPierOrBoatAndAngler(ctx, world, spot, dayProgress) {
     drawWoodenBoat(ctx, spot.anglerX - 18, WATERLINE_Y + 4 + boatBob, 1.05, world.boatLevel);
   }
 
-  // Angler silhouette wearing a traditional Nusantara caping hat
+  // Angler silhouette wearing a traditional conical bamboo hat
   const ax = spot.anglerX;
   const ay = spot.anglerY + boatBob;
   ctx.fillStyle = '#151024';
@@ -503,7 +503,7 @@ function drawPierOrBoatAndAngler(ctx, world, spot, dayProgress) {
   ctx.lineTo(tip.baseX, tip.baseY);
   ctx.stroke();
 
-  // Head & Nusantara caping hat
+  // Head & conical bamboo hat
   ctx.beginPath();
   ctx.arc(ax, ay - 47, 9.5, 0, Math.PI * 2);
   ctx.fill();

@@ -39,9 +39,9 @@ export function drawCatchPopup(ctx, world) {
   const species = getSpeciesById(item.speciesId);
   const rarity = RARITY_META[item.rarity] || RARITY_META.umum;
   const w = 470;
-  const h = 216;
+  const h = 244;
   const x = (VIEW_WIDTH - w) / 2;
-  const y = 134;
+  const y = 122;
 
   ctx.save();
   drawRoundedBox(ctx, x, y, w, h, 18);
@@ -58,8 +58,8 @@ export function drawCatchPopup(ctx, world) {
 
   drawSpeciesFish(ctx, species, {
     x: x + w / 2,
-    y: y + 96,
-    scale: 1.55,
+    y: y + 90,
+    scale: 1.45,
     facing: 1,
     swimPhase: world.time * 7,
     highlightGlow: true,
@@ -67,22 +67,23 @@ export function drawCatchPopup(ctx, world) {
 
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 28px "Trebuchet MS", sans-serif';
-  ctx.fillText(item.name, x + w / 2, y + 148);
+  ctx.fillText(item.name, x + w / 2, y + 166, w - 36);
   ctx.fillStyle = 'rgba(232, 224, 210, 0.82)';
   ctx.font = '15px "Trebuchet MS", sans-serif';
-  ctx.fillText(`(${item.nameEn})`, x + w / 2, y + 166);
+  ctx.fillText(`(${item.nameEn})`, x + w / 2, y + 187, w - 36);
 
   ctx.fillStyle = rarity.color;
   ctx.font = 'bold 17px "Trebuchet MS", sans-serif';
   ctx.fillText(
     `${rarity.label.toUpperCase()}  •  ${item.lengthCm} cm  •  ${item.weightKg.toFixed(2)} kg  •  +${item.value} Coins`,
     x + w / 2,
-    y + 184,
+    y + 210,
+    w - 36,
   );
 
   ctx.fillStyle = 'rgba(232, 224, 210, 0.72)';
   ctx.font = '14px "Trebuchet MS", sans-serif';
-  ctx.fillText('Click or press Space to keep fishing', x + w / 2, y + 206);
+  ctx.fillText('Click or press Space to keep fishing', x + w / 2, y + 231);
   ctx.restore();
 }
 
@@ -126,11 +127,11 @@ function drawPanelFrame(ctx, world, input, x, y, w, h, title, subtitle, closable
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffe5a8';
   ctx.font = 'bold 30px "Trebuchet MS", sans-serif';
-  ctx.fillText(title, x + 28, y + 38);
+  ctx.fillText(title, x + 28, y + 38, closable ? w - 176 : w - 56);
 
   ctx.fillStyle = '#c8d4e6';
   ctx.font = '16px "Trebuchet MS", sans-serif';
-  ctx.fillText(subtitle, x + 28, y + 62);
+  ctx.fillText(subtitle, x + 28, y + 62, closable ? w - 176 : w - 56);
 
   if (closable) {
     const bx = x + w - 134;
@@ -338,27 +339,27 @@ function drawLogPanel(ctx, world, input) {
       ctx.textAlign = 'left';
       ctx.fillStyle = '#eaf2fc';
       ctx.font = 'bold 20px "Trebuchet MS", sans-serif';
-      ctx.fillText(`${entry.weightKg.toFixed(2)} kg`, x + 595, ry + 36);
+      ctx.fillText(`${entry.weightKg.toFixed(2)} kg`, x + 582, ry + 36);
       ctx.fillStyle = '#b9c9de';
       ctx.font = '16px "Trebuchet MS", sans-serif';
-      ctx.fillText(`(${entry.lengthCm} cm)`, x + 695, ry + 36);
+      ctx.fillText(`(${entry.lengthCm} cm)`, x + 678, ry + 36);
 
       // Record badge
       if (entry.isNewRecord) {
-        drawRoundedBox(ctx, x + 782, ry + 15, 92, 28, 7);
+        drawRoundedBox(ctx, x + 756, ry + 15, 90, 28, 7);
         ctx.fillStyle = 'rgba(255, 210, 76, 0.24)';
         ctx.fill();
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ffd24c';
         ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
-        ctx.fillText('RECORD ★', x + 828, ry + 34);
+        ctx.fillText('RECORD ★', x + 801, ry + 34);
       }
 
       // Large coin value on the right
       ctx.textAlign = 'right';
       ctx.fillStyle = '#ffd24c';
       ctx.font = 'bold 24px "Trebuchet MS", sans-serif';
-      ctx.fillText(`+${entry.value} Coins`, x + w - 44, ry + 38, 118);
+      ctx.fillText(`+${entry.value} Coins`, x + w - 44, ry + 38, 134);
     });
   }
   ctx.restore();
@@ -566,23 +567,24 @@ function drawUpgradeCard(ctx, world, input, cfg) {
   ctx.lineWidth = 1.8;
   ctx.stroke();
 
-  ctx.textAlign = 'left';
-  ctx.fillStyle = cfg.accent;
-  ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
-  ctx.fillText(cfg.category, cfg.x + 18, cfg.y + 26);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 24px "Trebuchet MS", sans-serif';
-  ctx.fillText(cfg.title, cfg.x + 18, cfg.y + 60);
-
-  ctx.fillStyle = '#d0dced';
-  ctx.font = '15px "Trebuchet MS", sans-serif';
-  ctx.fillText(cfg.desc, cfg.x + 18, cfg.y + 92);
-
   const btnW = 166;
   const btnH = 48;
   const btnX = cfg.x + cfg.w - btnW - 18;
   const btnY = cfg.y + (cfg.h - btnH) / 2;
+  const textMaxW = btnX - cfg.x - 30;
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = cfg.accent;
+  ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
+  ctx.fillText(cfg.category, cfg.x + 18, cfg.y + 26, cfg.w - 36);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 24px "Trebuchet MS", sans-serif';
+  ctx.fillText(cfg.title, cfg.x + 18, cfg.y + 60, textMaxW);
+
+  ctx.fillStyle = '#d0dced';
+  ctx.font = '15px "Trebuchet MS", sans-serif';
+  ctx.fillText(cfg.desc, cfg.x + 18, cfg.y + 92, textMaxW);
 
   drawRoundedBox(ctx, btnX, btnY, btnW, btnH, 11);
   if (cfg.cost === null) {

@@ -48,24 +48,31 @@ export function createInputController(canvas, world, audio) {
   function executeRegionAction(region) {
     switch (region.action) {
       case 'toggle_log':
+        if (world.activePanel === 'summary') return true;
         world.activePanel = world.activePanel === 'log' ? null : 'log';
         return true;
       case 'toggle_shop':
+        if (world.activePanel === 'summary') return true;
         world.activePanel = world.activePanel === 'shop' ? null : 'shop';
         return true;
       case 'toggle_tutorial':
+        if (world.activePanel === 'summary') return true;
         world.activePanel = world.activePanel === 'tutorial' ? null : 'tutorial';
         return true;
       case 'close_panel':
-        world.activePanel = null;
+        if (world.activePanel !== 'summary') {
+          world.activePanel = null;
+        }
         return true;
       case 'toggle_mute':
         audio.toggleMute();
         return true;
       case 'prev_spot':
+        if (world.activePanel === 'summary') return true;
         switchSpot(world, -1);
         return true;
       case 'next_spot':
+        if (world.activePanel === 'summary') return true;
         switchSpot(world, 1);
         return true;
       case 'select_spot':
@@ -191,6 +198,7 @@ export function createInputController(canvas, world, audio) {
     }
 
     if (key === '1' || key === '2' || key === '3') {
+      if (world.activePanel === 'summary') return;
       const bait = BAITS[Number(key) - 1];
       if (bait) selectBait(world, bait.id);
       return;
@@ -215,11 +223,18 @@ export function createInputController(canvas, world, audio) {
     }
   }
 
+  function onWindowBlur() {
+    if (!input.isActionHeld) return;
+    input.isActionHeld = false;
+    releaseActionPress(world, audio);
+  }
+
   canvas.addEventListener('pointerdown', onPointerDown);
   window.addEventListener('pointerup', onPointerUp);
   canvas.addEventListener('pointermove', onPointerMove);
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', onWindowBlur);
 
   return input;
 }

@@ -280,7 +280,14 @@ export function beginActionPress(world, audio) {
 }
 
 export function releaseActionPress(world, audio) {
-  if (world.activePanel) return;
+  if (world.activePanel) {
+    if (world.castState === 'charging') {
+      world.castState = 'idle';
+      world.chargePower = 0;
+      world.rodBend = 0;
+    }
+    return;
+  }
   if (world.castState === 'charging') {
     launchCast(world, audio);
   }
@@ -355,6 +362,8 @@ export function finishDay(world) {
     bonus,
     biggest,
   };
+  if (world.activeFish) world.activeFish.state = 'cruise';
+  if (world.biteFish) world.biteFish.state = 'cruise';
   world.castState = 'idle';
   world.activeFish = null;
   world.biteFish = null;
@@ -379,7 +388,7 @@ export function startNextDay(world) {
 export function updateWorld(world, dt, input, audio) {
   if (world.frozenShot) return;
 
-  const clampedDt = Math.min(0.05, dt);
+  const clampedDt = Math.max(0, Math.min(0.05, dt));
   world.time += clampedDt;
 
   if (world.statusBannerTimer > 0) {
@@ -722,7 +731,7 @@ function landActiveFish(world, audio) {
 
 function updateFishes(world, dt, audio) {
   const bait = getActiveBait(world);
-  const canAttract = world.castState === 'waiting' && !world.biteFish;
+  const canAttract = !world.activePanel && world.castState === 'waiting' && !world.biteFish;
   let alreadyApproaching = world.fishes.some((f) => f.state === 'approach' || f.state === 'nibble');
 
   for (let i = world.fishes.length - 1; i >= 0; i--) {
@@ -752,6 +761,9 @@ function updateFishes(world, dt, audio) {
     }
 
     if (fish.state === 'approach' || fish.state === 'nibble') {
+      if (world.activePanel) {
+        continue;
+      }
       if (world.castState !== 'waiting' && world.castState !== 'bite') {
         fish.state = 'cruise';
         continue;
