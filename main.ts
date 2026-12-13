@@ -1,4 +1,4 @@
-// Submission entrypoint for "Senja di Danau Kaca" (Sunset on the Glass Lake) for the make.fun competition.
+// Submission entrypoint for "Sunset on the Glass Lake" for the make.fun competition.
 // Runs on Node 22+ with no external dependencies; copies the game/ and screenshots/ files
 // then builds dossier.json deterministically using the vendored library.
 
@@ -42,7 +42,7 @@ function packageEntry(): void {
     writeFileSync(join(targetRoot, 'dossier.json'), dossierPayload);
   } catch (error) {
     if (error instanceof DossierError) {
-      console.error(`[senja-danau-kaca] Failed to build dossier.json: ${error.message}`);
+      console.error(`[sunset-on-the-glass-lake] Failed to build dossier.json: ${error.message}`);
       process.exitCode = 1;
       return;
     }

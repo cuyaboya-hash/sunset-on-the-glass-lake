@@ -163,7 +163,7 @@ function drawTutorialPanel(ctx, world, input) {
   const x = (VIEW_WIDTH - w) / 2;
   const y = 116;
 
-  drawPanelFrame(ctx, world, input, x, y, w, h, 'SENJA DI DANAU KACA', 'Sunset on the Glass Lake — fish from 15:00 Bright Afternoon through 19:00 Purple Twilight.', false);
+  drawPanelFrame(ctx, world, input, x, y, w, h, 'SUNSET ON THE GLASS LAKE', 'Fish from 15:00 Bright Afternoon through 19:00 Purple Twilight.', false);
 
   const steps = [
     ['1. Cast & Control Depth', 'Hold left click or [Space] to draw your rod back, then release to cast. Hold briefly while waiting to raise the barbed hook toward cruising fish.'],

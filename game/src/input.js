@@ -1,4 +1,4 @@
-// Mouse and keyboard input handling for Senja di Danau Kaca.
+// Mouse and keyboard input handling for Sunset on the Glass Lake.
 
 import { BAITS, VIEW_HEIGHT, VIEW_WIDTH } from './config.js';
 import {

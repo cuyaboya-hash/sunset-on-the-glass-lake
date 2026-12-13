@@ -1,4 +1,4 @@
-// Main entry point of Senja di Danau Kaca: DPR-capped opaque canvas setup, audio, input, and clamped frame loop.
+// Main entry point of Sunset on the Glass Lake: DPR-capped opaque canvas setup, audio, input, and clamped frame loop.
 
 import { createAudioEngine } from './audio.js';
 import { VIEW_HEIGHT, VIEW_WIDTH } from './config.js';

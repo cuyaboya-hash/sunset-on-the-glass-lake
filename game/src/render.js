@@ -1,4 +1,4 @@
-// Main world renderer for Senja di Danau Kaca: smooth 15:00-19:00 sunset sky, realistic sun reflection that fades
+// Main world renderer for Sunset on the Glass Lake: smooth 15:00-19:00 sunset sky, realistic sun reflection that fades
 // at horizon, three distinct fishing spots, procedural animated angler, proper barbed J-hook, and tier-scaled HUD.
 
 import {

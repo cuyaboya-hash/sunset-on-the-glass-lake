@@ -1,4 +1,4 @@
-// Local static server for playing and taking screenshots of "Senja di Danau Kaca" (Sunset on the Glass Lake).
+// Local static server for playing and taking screenshots of "Sunset on the Glass Lake" (Sunset on the Glass Lake).
 // Run: node serve.ts [--port 8080]
 
 import { createReadStream, statSync } from 'node:fs';
@@ -67,5 +67,5 @@ const server = createServer((req, res) => {
 });
 
 server.listen(port, '127.0.0.1', () => {
-  console.log(`Senja di Danau Kaca running at http://127.0.0.1:${port}`);
+  console.log(`Sunset on the Glass Lake running at http://127.0.0.1:${port}`);
 });
