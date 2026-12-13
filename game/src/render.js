@@ -1016,7 +1016,7 @@ function drawBottomDock(ctx, world, input) {
     ctx.fillText(`[${bait.key}] ${bait.shortName}`, x + 28, y + 26);
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = selected ? '#2c1c0b' : '#ffd24c';
+    ctx.fillStyle = selected ? '#2c1c0b' : '#ffe08a';
     ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
     ctx.fillText(stockText, x + w - 10, y + 26);
 

@@ -162,7 +162,7 @@ function drawTutorialPanel(ctx, world, input) {
     w,
     h,
     'SENJA DI DANAU KACA',
-    'Mancing santai saat matahari terbenam — baca air, taklukkan ikan legendaris!',
+    'Mancing santai di bawah langit senja — baca gerak ikan, taklukkan sang legenda!',
     false,
   );
 
@@ -176,16 +176,16 @@ function drawTutorialPanel(ctx, world, input) {
   ctx.save();
   steps.forEach(([heading, body], idx) => {
     const sy = y + 96 + idx * 74;
-    drawRoundedBox(ctx, x + 28, sy, w - 56, 62, 12);
+    drawRoundedBox(ctx, x + 28, sy, w - 56, 66, 12);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
     ctx.fill();
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffd573';
     ctx.font = 'bold 19px "Trebuchet MS", sans-serif';
-    ctx.fillText(heading, x + 44, sy + 24);
+    ctx.fillText(heading, x + 44, sy + 22);
     ctx.fillStyle = '#dce6f2';
-    ctx.font = '15px "Trebuchet MS", sans-serif';
-    ctx.fillText(body, x + 44, sy + 48);
+    ctx.font = '14px "Trebuchet MS", sans-serif';
+    wrapShortText(ctx, body, x + 44, sy + 42, w - 88, 16);
   });
 
   const bx = x + w / 2 - 150;
@@ -199,7 +199,7 @@ function drawTutorialPanel(ctx, world, input) {
   ctx.fillStyle = '#1b1124';
   ctx.textAlign = 'center';
   ctx.font = 'bold 22px "Trebuchet MS", sans-serif';
-  ctx.fillText('MULAI MEMANCING [SPASI]', bx + bw / 2, by + 32);
+  ctx.fillText('MULAI MEMANCING [SPASI]', bx + bw / 2, by + 31, bw - 24);
   registerButton(world, 'btn_start_fishing', bx, by, bw, bh, 'close_panel');
   ctx.restore();
 }
